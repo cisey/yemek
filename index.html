@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Lezzet Atlası · Keşif Rehberi</title><!--seo--><meta name="description" content="Türkiye&#x27;nin yeme-içme rehberi: 81 il, 600+ ilçede Google puanı ve yorum sayısına göre en iyi restoran, kafe ve lokantalar."><link rel="canonical" href="https://cisey.github.io/LocalRadar/"><meta property="og:type" content="website"><meta property="og:site_name" content="Lezzet Atlası"><meta property="og:locale" content="tr_TR"><meta property="og:title" content="Lezzet Atlası · Keşif Rehberi"><meta property="og:description" content="Türkiye&#x27;nin yeme-içme rehberi: 81 il, 600+ ilçede Google puanı ve yorum sayısına göre en iyi restoran, kafe ve lokantalar."><meta property="og:url" content="https://cisey.github.io/LocalRadar/"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Lezzet Atlası · Keşif Rehberi"><meta name="twitter:description" content="Türkiye&#x27;nin yeme-içme rehberi: 81 il, 600+ ilçede Google puanı ve yorum sayısına göre en iyi restoran, kafe ve lokantalar."><!--/seo-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #0b0f17;
+  --card-bg: rgba(26, 32, 44, 0.7);
+  --card-border: rgba(255, 255, 255, 0.08);
+  --card-hover: rgba(36, 45, 62, 0.9);
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-glow: rgba(56, 189, 248, 0.25);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.12) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(99, 102, 241, 0.12) 0px, transparent 50%);
+  background-attachment: fixed;
+  color: var(--text-main);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: 48px;
+}
+.container { max-width: 580px; margin: 0 auto; padding: 16px 16px 24px; }
+
+.top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.back-btn {
+  display: inline-flex; align-items: center; color: var(--text-muted); text-decoration: none;
+  font-size: 13px; font-weight: 500; background: rgba(255,255,255,0.05);
+  padding: 6px 12px; border-radius: 20px; border: 1px solid var(--card-border); white-space: nowrap;
+}
+.radar-icon img { width:100%; height:100%; border-radius:inherit; display:block; object-fit:cover; }
+.radar-icon {
+  width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 19px;
+  background: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(99,102,241,0.2));
+  border: 1px solid rgba(56,189,248,0.3);
+}
+h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+p.desc { color: var(--text-muted); font-size: 13.5px; margin: 2px 0 14px; line-height: 1.45; }
+
+.harita-btn { display:flex; justify-content:space-between; align-items:center; text-decoration:none; color:#fff; font-weight:700; font-size:15px; padding:13px 16px; margin:4px 0 6px; border-radius:14px; background:linear-gradient(135deg,rgba(56,189,248,.22),rgba(99,102,241,.22)); border:1px solid rgba(56,189,248,.4); }
+.izgara { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:2px 0 8px; }
+.mini { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; text-align:center; text-decoration:none; color:#fff; font-weight:700; font-size:13.5px; line-height:1.2; padding:12px 8px; border-radius:14px; background:linear-gradient(135deg,rgba(56,189,248,.2),rgba(99,102,241,.2)); border:1px solid rgba(56,189,248,.35); }
+.mini i { font-style:normal; font-size:22px; }
+.mini:active { transform: scale(.98); }
+html[data-tema="light"] .mini { color: var(--text-main); }
+.harita-btn:active { transform: scale(.98); }
+.konum-btn { background:linear-gradient(135deg,rgba(34,197,94,.28),rgba(56,189,248,.22)); border-color:rgba(34,197,94,.55); }
+.search-wrap { position: sticky; top: 0; z-index: 5; padding: 6px 0 12px; background: linear-gradient(var(--bg) 70%, transparent); }
+.search-input {
+  width: 100%; background: rgba(255,255,255,0.07); border: 1px solid var(--card-border);
+  border-radius: 14px; padding: 14px 16px; font-size: 16px; color: #fff; outline: none;
+  font-family: inherit; transition: border-color .2s, box-shadow .2s;
+}
+.search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+.search-input::placeholder { color: #64748b; }
+
+details.il { margin-bottom: 8px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; overflow: hidden; }
+details.il[open] { border-color: rgba(56,189,248,0.28); }
+summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  min-height: 56px; padding: 0 18px; font-size: 16.5px; font-weight: 700; letter-spacing: -0.01em;
+}
+summary::-webkit-details-marker { display: none; }
+.chev { color: #64748b; font-size: 22px; line-height: 1; transition: transform .2s; }
+details.il .ozet, a.il-a .ozet { display:block; font-size:12px; font-weight:500; color:#64748b; margin-top:2px; letter-spacing:0; }
+details[open] .chev { transform: rotate(90deg); color: var(--accent); }
+
+.il-ic { padding: 2px 14px 16px; }
+.tum-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 54px; padding: 0 16px; margin-bottom: 12px; border-radius: 14px;
+  text-decoration: none; color: #fff; font-weight: 700; font-size: 15.5px;
+  background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(99,102,241,0.22));
+  border: 1px solid rgba(56,189,248,0.4);
+}
+.tum-btn:active { transform: scale(0.98); }
+.yenir-btn { min-height: 64px; background: linear-gradient(135deg,#ea580c,#f59e0b); border: 0; box-shadow: 0 6px 18px rgba(234,88,12,.35); font-size: 16px; }
+.yenir-btn span.ok { color: #fff; font-size: 20px; }
+.tum-btn span.ok { color: var(--accent); }
+.tum-btn.yenir-btn span.ok { color: #fff; }
+.alt-baslik { font-size: 11.5px; font-weight: 700; color: var(--text-muted); letter-spacing: .06em; text-transform: uppercase; margin: 2px 2px 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border-radius: 21px;
+  font-size: 14.5px; font-weight: 600; color: #e2e8f0; text-decoration: none;
+  background: rgba(255,255,255,0.06); border: 1px solid var(--card-border);
+}
+.chip:hover { border-color: rgba(255,255,255,0.2); background: var(--card-hover); }
+.chip:active { transform: scale(0.96); background: rgba(56,189,248,0.2); }
+.state-msg { text-align: center; color: var(--text-muted); padding: 40px 0; font-size: 14px; }
+
+/*temaPaketi*/
+.tema-btn { font: inherit; font-size: 13px; font-weight: 500; color: var(--text-muted); background: rgba(255,255,255,0.05);
+  padding: 6px 12px; border-radius: 20px; border: 1px solid var(--card-border); cursor: pointer; white-space: nowrap; }
+html[data-tema="light"] {
+  color-scheme: light;
+  --bg: #f3f4f6; --card-bg: rgba(255,255,255,0.92); --card-border: rgba(15,23,42,0.12); --card-hover: #e8edf4;
+  --text-main: #111827; --text-muted: #5b6678; --accent: #0369a1; --accent-glow: rgba(3,105,161,0.18);
+}
+html[data-tema="light"] body { background-image:
+  radial-gradient(at 0% 0%, rgba(56,189,248,0.14) 0px, transparent 50%),
+  radial-gradient(at 100% 100%, rgba(99,102,241,0.10) 0px, transparent 50%); }
+html[data-tema="light"] .back-btn, html[data-tema="light"] .tema-btn { background: rgba(15,23,42,0.05); }
+html[data-tema="light"] .search-input { background: #fff; color: #111827; }
+html[data-tema="light"] .search-input::placeholder { color: #94a3b8; }
+html[data-tema="light"] .harita-btn, html[data-tema="light"] .tum-btn { color: var(--text-main); }
+html[data-tema="light"] .yenir-btn { color: #fff; }
+html[data-tema="light"] .chip { color: #1f2937; background: #fff; }
+html[data-tema="light"] .chip:hover { background: var(--card-hover); border-color: rgba(15,23,42,0.25); }
+html[data-tema="light"] .chip:active { background: rgba(56,189,248,0.25); }
+html[data-tema="light"] a[href="puanlama.html"] { color: var(--text-muted) !important; }
+.kesfet-btn{display:block;text-decoration:none;color:#1a1204;margin:6px 0 8px;padding:16px;border-radius:16px;background:linear-gradient(135deg,#fbbf24,#f97316);box-shadow:0 6px 22px rgba(249,115,22,.35);position:relative;overflow:hidden}
+.kesfet-btn b{display:block;font-size:19px;font-weight:800}.kesfet-btn span{display:block;font-size:13px;margin-top:3px;opacity:.85;font-weight:600}.kesfet-btn em{color:#1a1204;position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;font-size:34px;opacity:.9}
+.kesfet-btn:active{transform:scale(.98)}
+.menu-btn{white-space:nowrap;font:inherit;font-size:13px;font-weight:700;color:var(--text-main);background:rgba(255,255,255,.08);border:1px solid rgba(148,163,184,.3);border-radius:999px;padding:7px 12px;cursor:pointer}
+html[data-tema="light"] .menu-btn{background:rgba(15,23,42,.05)}
+#mperde{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:.2s;z-index:50}
+#mcek{position:fixed;top:0;bottom:0;left:0;width:82%;max-width:320px;background:#0f172a;transform:translateX(-102%);transition:transform .22s;z-index:51;overflow-y:auto;padding:16px 14px 30px;box-shadow:4px 0 24px rgba(0,0,0,.5)}
+html[data-tema="light"] #mcek{background:#fff}
+body.macik #mperde{opacity:1;pointer-events:auto}body.macik #mcek{transform:none}
+#mcek h3{margin:0 0 8px;font-size:17px;color:var(--text-main)}#mcek h4{margin:14px 4px 4px;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:#f59e0b}
+#mcek a{display:block;padding:10px 8px;border-radius:10px;text-decoration:none;color:var(--text-main);font-size:14.5px;font-weight:600}#mcek a:active{background:rgba(148,163,184,.2)}
+.hero{background:linear-gradient(135deg,#fbbf24,#f97316);border-radius:20px;padding:16px;color:#1a1204;box-shadow:0 8px 26px rgba(249,115,22,.35);margin:6px 0 10px}
+.hero b{display:block;font-size:19px;font-weight:800}.hero span{display:block;font-size:12.5px;font-weight:600;opacity:.85}
+.hero select{width:100%;margin-top:12px;padding:13px;border-radius:13px;border:0;font:inherit;font-size:15px;background:#fff;color:#111827}
+.hero .gps{display:block;margin-top:8px;background:rgba(26,18,4,.14);border-radius:13px;padding:11px;text-align:center;font-weight:700;font-size:14px;color:#1a1204;text-decoration:none}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 4px}.chips a{font-size:13px;font-weight:700;background:rgba(255,255,255,.08);border:1px solid rgba(148,163,184,.3);border-radius:99px;padding:6px 12px;text-decoration:none;color:var(--text-main)}
+html[data-tema="light"] .chips a{background:rgba(15,23,42,.05)}
+.kbaslik{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:#f59e0b;font-weight:800;margin:16px 2px 8px}
+.izgara.g3{grid-template-columns:1fr 1fr 1fr}.izgara.g3 .mini{font-size:12.5px}
+a.il-a{display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:inherit;margin-bottom:8px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px; list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 18px; font-size: 16.5px; font-weight: 700; letter-spacing: -0.01em; }
+.il-m{margin-bottom:8px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;overflow:hidden}.il-m a.il-a{border:0;margin:0;border-radius:0;background:transparent}.il-m .chips{padding:0 14px 14px}
+@media (min-width: 860px) {
+  .container { max-width: 900px; padding: 20px 24px 36px; }
+  #rehberListesi { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+  #rehberListesi > .state-msg, #rehberListesi > details.il[open] { grid-column: 1 / -1; }
+  #rehberListesi > details.il, #rehberListesi > .il-m, #rehberListesi > a.il-a { margin-bottom: 0; }
+}
+
+html[data-layout=mobile] .container{max-width:580px;padding:16px 16px 24px}
+html[data-layout=mobile] #rehberListesi{display:block}
+html[data-layout=mobile] #rehberListesi > details.il,html[data-layout=mobile] #rehberListesi > .il-m,html[data-layout=mobile] #rehberListesi > a.il-a{margin-bottom:8px}
+html[data-layout=desktop] .container{max-width:1400px;min-width:960px;padding:24px 32px 40px}
+html[data-layout=desktop] .top{margin-bottom:12px}
+html[data-layout=desktop] .izgara.g3{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+html[data-layout=desktop] .mini{min-height:92px}
+html[data-layout=desktop] .harita-btn{max-width:none}
+html[data-layout=desktop] .search-wrap{padding:12px 0}
+html[data-layout=desktop] #rehberListesi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
+html[data-layout=desktop] #rehberListesi>details.il[open]{grid-column:span 1}
+html[data-layout=desktop] #rehberListesi>.state-msg{grid-column:1/-1}
+html[data-layout=desktop] #rehberListesi>details.il,html[data-layout=desktop] #rehberListesi>.il-m,html[data-layout=desktop] #rehberListesi>a.il-a{margin:0}
+.layout-switch{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:12px}
+.layout-switch button{font:inherit;color:var(--text-main);background:var(--card-bg);border:1px solid var(--card-border);border-radius:8px;padding:7px 12px;cursor:pointer}
+.layout-switch button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:700}
+</style>
+<script>/*temaPaketi*/try{var _t=localStorage.getItem('tema');if(_t==='dark'||_t==='light')document.documentElement.dataset.tema=_t;}catch(e){}</script>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="ikon-192.png">
+<meta name="theme-color" content="#0b0f17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script>
+(function(){
+const key='lezzet-atlasi-layout-v1',mq=matchMedia('(min-width:860px)');let choice='auto';
+try{const v=localStorage.getItem(key);if(v==='mobile'||v==='desktop')choice=v}catch(e){}
+function apply(){const mode=choice==='auto'?(mq.matches?'desktop':'mobile'):choice;document.documentElement.dataset.layout=mode;document.querySelector('meta[name=viewport]').content=mode==='desktop'&&choice==='desktop'&&screen.width<860?'width=1100':'width=device-width, initial-scale=1, viewport-fit=cover';document.querySelectorAll('.layout-switch button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.choice===mode)))}
+document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('.layout-switch button').forEach(b=>b.addEventListener('click',()=>{choice=b.dataset.choice;try{localStorage.setItem(key,choice)}catch(e){}apply()}));apply()});
+mq.addEventListener('change',()=>{if(choice==='auto')apply()});apply();
+})();
+</script></head>
+<body>
+  <div class="container">
+    <div class="top">
+      <button type="button" class="menu-btn" id="menuBtn" aria-label="Menü">☰</button>
+      <button type="button" class="tema-btn" id="temaBtn" aria-label="Temayı değiştir"></button>
+      <button type="button" class="tema-btn" id="ekleBtn" style="display:none">📲 Ana ekrana ekle</button>
+    </div>
+    <div class="top" style="margin-bottom:4px">
+      <div class="radar-icon"><img src="ikon-192.png" alt="" width="44" height="44"></div>
+      <h1>Lezzet Atlası</h1>
+    </div>
+    <p class="desc">Türkiye'nin yeme-içme rehberi, il il.</p>
+
+    <a href="yakinimda.html?mod=konum" class="harita-btn konum-btn">📍 Yakınımdakiler · Konumuma Göre <span>→</span></a>
+    <div class="kbaslik">Tüm Türkiye</div>
+    <div class="izgara g3">
+      <a href="ara.html" class="mini"><i>🔎</i>Arama</a>
+      <a href="ulusal.html" class="mini"><i>🏆</i>En Popülerler</a>
+      <a href="mekanlar.html" class="mini"><i>🍽️</i>Mekân Kartları</a>
+      <a href="kesfet.html" class="mini"><i>🧭</i>Keşfet</a>
+    </div>
+    <p style="margin:2px 4px 12px;font-size:12.5px"><a href="puanlama.html" style="color:#94a3b8">ℹ️ Sıralamalar nasıl hesaplanıyor?</a></p>
+
+    <div id="sonBaktiklarin" style="display:none;margin-bottom:10px"></div>
+
+    <div class="search-wrap" id="searchWrap">
+      <input type="search" id="searchInput" class="search-input" placeholder="İl veya ilçe ara…" autocomplete="off">
+    </div>
+
+    <div id="rehberListesi">
+      <div class="state-msg">Rehberler taranıyor…</div>
+    </div>
+
+    <footer style="margin-top:28px;padding-top:16px;border-top:1px solid var(--card-border);text-align:center;font-size:12.5px;line-height:1.9;color:var(--text-muted)">
+      <a href="puanlama.html" style="color:var(--text-muted)">Sıralamalar nasıl hesaplanıyor?</a><br>
+      <a href="gizlilik.html" style="color:var(--text-muted)">Gizlilik</a><br>
+      <a href="https://github.com/cisey/LocalRadar" target="_blank" rel="noopener" style="color:var(--text-muted)">Rehberler (GitHub)</a> · 
+      <a href="https://github.com/cisey/local-radar" target="_blank" rel="noopener" style="color:var(--text-muted)">Program kodu (GitHub)</a><br>
+      Veriler Google Haritalar'dan alınmıştır ve değişebilir.<div class="layout-switch" role="group" aria-label="Görünüm"><span>Görünüm</span><button type="button" data-choice="mobile" aria-pressed="false">Mobil</button><button type="button" data-choice="desktop" aria-pressed="false">Masaüstü</button></div>
+    </footer>
+  </div>
+
+  <script>
+    const KLASOR = 'rehberler/'; // rehber dosyalarının bulunduğu klasör
+    const SABIT_ILLER = ['Gaziantep', 'İstanbul']; // listenin en üstünde, bu sırayla gösterilecek iller
+    const container = document.getElementById('rehberListesi');
+    const searchInput = document.getElementById('searchInput');
+    let tumRehberler = [];
+
+    const ilIlceData = {
+      "Adana": "Aladağ,Ceyhan,Çukurova,Feke,İmamoğlu,Karaisalı,Karataş,Kozan,Pozantı,Saimbeyli,Sarıçam,Seyhan,Tufanbeyli,Yumurtalık,Yüreğir",
+      "Adıyaman": "Besni,Çelikhan,Gerger,Gölbaşı,Kahta,Merkez,Samsat,Sincik,Tut",
+      "Afyonkarahisar": "Başmakçı,Bayat,Bolvadin,Çay,Çobanlar,Dazkırı,Dinar,Emirdağ,Evciler,Hocalar,İhsaniye,İscehisar,Kızılören,Merkez,Sandıklı,Sinanpaşa,Sultandağı,Şuhut",
+      "Ağrı": "Diyadin,Doğubayazıt,Eleşkirt,Hamur,Merkez,Patnos,Taşlıçay,Tutak",
+      "Aksaray": "Ağaçören,Eskil,Gülağaç,Güzelyurt,Merkez,Ortaköy,Sarıyahşi,Sultanhanı",
+      "Amasya": "Göynücek,Gümüşhacıköy,Hamamözü,Merkez,Merzifon,Suluova,Taşova",
+      "Ankara": "Akyurt,Altındağ,Ayaş,Bala,Beypazarı,Çamlıdere,Çankaya,Çubuk,Elmadağ,Etimesgut,Evren,Gölbaşı,Güdül,Haymana,Kahramankazan,Kalecik,Keçiören,Kızılcahamam,Mamak,Nallıhan,Polatlı,Pursaklar,Sincan,Şereflikoçhisar,Yenimahalle",
+      "Antalya": "Akseki,Aksu,Alanya,Demre,Döşemealtı,Elmalı,Finike,Gazipaşa,Gündoğmuş,İbradı,Kaş,Kemer,Kepez,Konyaaltı,Korkuteli,Kumluca,Manavgat,Muratpaşa,Serik",
+      "Ardahan": "Çıldır,Damal,Göle,Hanak,Merkez,Posof",
+      "Artvin": "Ardanuç,Arhavi,Borçka,Hopa,Kemalpaşa,Merkez,Murgul,Şavşat,Yusufeli",
+      "Aydın": "Bozdoğan,Buharkent,Çine,Didim,Efeler,Germencik,İncirliova,Karacasu,Karpuzlu,Koçarlı,Köşk,Kuşadası,Kuyucak,Nazilli,Söke,Sultanhisar,Yenipazar",
+      "Balıkesir": "Altıeylül,Ayvalık,Balya,Bandırma,Bigadiç,Burhaniye,Dursunbey,Edremit,Erdek,Gömeç,Gönen,Havran,İvrindi,Karesi,Kepsut,Manyas,Marmara,Savaştepe,Sındırgı,Susurluk",
+      "Bartın": "Amasra,Kurucaşile,Merkez,Ulus",
+      "Batman": "Beşiri,Gercüş,Hasankeyf,Kozluk,Merkez,Sason",
+      "Bayburt": "Aydıntepe,Demirözü,Merkez",
+      "Bilecik": "Bozüyük,Gölpazarı,İnhisar,Merkez,Osmaneli,Pazaryeri,Söğüt,Yenipazar",
+      "Bingöl": "Adaklı,Genç,Karlıova,Kiğı,Merkez,Solhan,Yayladere,Yedisu",
+      "Bitlis": "Adilcevaz,Ahlat,Güroymak,Hizan,Merkez,Mutki,Tatvan",
+      "Bolu": "Dörtdivan,Gerede,Göynük,Kıbrıscık,Mengen,Merkez,Mudurnu,Seben,Yeniçağa",
+      "Burdur": "Ağlasun,Altınyayla,Bucak,Çavdır,Çeltikçi,Gölhisar,Karamanlı,Kemer,Merkez,Tefenni,Yeşilova",
+      "Bursa": "Büyükorhan,Gemlik,Gürsu,Harmancık,İnegöl,İznik,Karacabey,Keles,Kestel,Mudanya,Mustafakemalpaşa,Nilüfer,Orhaneli,Orhangazi,Osmangazi,Yenişehir,Yıldırım",
+      "Çanakkale": "Ayvacık,Bayramiç,Biga,Bozcaada,Çan,Eceabat,Ezine,Gelibolu,Gökçeada,Lapseki,Merkez,Yenice",
+      "Çankırı": "Atkaracalar,Bayramören,Çerkeş,Eldivan,Ilgaz,Kızılırmak,Korgun,Kurşunlu,Merkez,Orta,Şabanözü,Yapraklı",
+      "Çorum": "Alaca,Bayat,Boğazkale,Dodurga,İskilip,Kargı,Laçin,Mecitözü,Merkez,Oğuzlar,Ortaköy,Osmancık,Sungurlu,Uğurludağ",
+      "Denizli": "Acıpayam,Babadağ,Baklan,Bekilli,Beyağaç,Bozkurt,Buldan,Çal,Çameli,Çardak,Çivril,Güney,Honaz,Kale,Merkezefendi,Pamukkale,Sarayköy,Serinhisar,Tavas",
+      "Diyarbakır": "Bağlar,Bismil,Çermik,Çınar,Çüngüş,Dicle,Eğil,Ergani,Hani,Hazro,Kayapınar,Kocaköy,Kulp,Lice,Silvan,Sur,Yenişehir",
+      "Düzce": "Akçakoca,Cumayeri,Çilimli,Gölyaka,Gümüşova,Kaynaşlı,Merkez,Yığılca",
+      "Edirne": "Enez,Havsa,İpsala,Keşan,Lalapaşa,Meriç,Merkez,Süloğlu,Uzunköprü",
+      "Elazığ": "Ağın,Alacakaya,Arıcak,Baskil,Harput,Karakoçan,Keban,Kovancılar,Maden,Merkez,Palu,Sivrice",
+      "Erzincan": "Çayırlı,İliç,Kemah,Kemaliye,Merkez,Otlukbeli,Refahiye,Tercan,Üzümlü",
+      "Erzurum": "Aşkale,Aziziye,Çat,Hınıs,Horasan,İspir,Karaçoban,Karayazı,Köprüköy,Narman,Oltu,Olur,Palandöken,Pasinler,Pazaryolu,Şenkaya,Tekman,Tortum,Uzundere,Yakutiye",
+      "Eskişehir": "Alpu,Beylikova,Çifteler,Günyüzü,Han,İnönü,Mahmudiye,Mihalgazi,Mihalıççık,Odunpazarı,Sarıcakaya,Seyitgazi,Sivrihisar,Tepebaşı",
+      "Gaziantep": "Araban,İslahiye,Karkamış,Nizip,Nurdağı,Oğuzeli,Şahinbey,Şehitkamil,Yavuzeli",
+      "Giresun": "Alucra,Bulancak,Çamoluk,Çanakçı,Dereli,Doğankent,Espiye,Eynesil,Görele,Güce,Keşap,Merkez,Piraziz,Şebinkarahisar,Tirebolu,Yağlıdere",
+      "Gümüşhane": "Kelkit,Köse,Kürtün,Merkez,Şiran,Torul",
+      "Hakkari": "Çukurca,Derecik,Merkez,Şemdinli,Yüksekova",
+      "Hatay": "Altınözü,Antakya,Arsuz,Belen,Defne,Dörtyol,Erzin,Hassa,İskenderun,Kırıkhan,Kumlu,Payas,Reyhanlı,Samandağ,Yayladağı",
+      "Iğdır": "Aralık,Karakoyunlu,Merkez,Tuzluca",
+      "Isparta": "Aksu,Atabey,Eğirdir,Gelendost,Gönen,Keçiborlu,Merkez,Senirkent,Sütçüler,Şarkikaraağaç,Uluborlu,Yalvaç,Yenişarbademli",
+      "İstanbul": "Adalar,Arnavutköy,Ataşehir,Avcılar,Bağcılar,Bahçelievler,Bakırköy,Başakşehir,Bayrampaşa,Beşiktaş,Beykoz,Beylikdüzü,Beyoğlu,Büyükçekmece,Çatalca,Çekmeköy,Esenler,Esenyurt,Eyüpsultan,Fatih,Gaziosmanpaşa,Güngören,Kadıköy,Kağıthane,Kartal,Küçükçekmece,Maltepe,Pendik,Sancaktepe,Sarıyer,Silivri,Sultanbeyli,Sultangazi,Şile,Şişli,Tuzla,Ümraniye,Üsküdar,Zeytinburnu",
+      "İzmir": "Aliağa,Balçova,Bayındır,Bayraklı,Bergama,Beydağ,Bornova,Buca,Çeşme,Çiğli,Dikili,Foça,Gaziemir,Güzelbahçe,Karabağlar,Karaburun,Karşıyaka,Kemalpaşa,Kınık,Kiraz,Konak,Menderes,Menemen,Narlıdere,Ödemiş,Seferihisar,Selçuk,Tire,Torbalı,Urla",
+      "Kahramanmaraş": "Afşin,Andırın,Çağlayancerit,Dulkadiroğlu,Ekinözü,Elbistan,Göksun,Nurhak,Onikişubat,Pazarcık,Türkoğlu",
+      "Karabük": "Eflani,Eskipazar,Merkez,Ovacık,Safranbolu,Yenice",
+      "Karaman": "Ayrancı,Başyayla,Ermenek,Kazımkarabekir,Merkez,Sarıveliler",
+      "Kars": "Akyaka,Arpaçay,Digor,Kağızman,Merkez,Sarıkamış,Selim,Susuz",
+      "Kastamonu": "Abana,Ağlı,Araç,Azdavay,Bozkurt,Cide,Çatalzeytin,Daday,Devrekani,Doğanyurt,Hanönü,İhsangazi,İnebolu,Küre,Merkez,Pınarbaşı,Seydiler,Şenpazar,Taşköprü,Tosya",
+      "Kayseri": "Akkışla,Bünyan,Develi,Felahiye,Hacılar,İncesu,Kocasinan,Melikgazi,Özvatan,Pınarbaşı,Sarıoğlan,Sarız,Talas,Tomarza,Yahyalı,Yeşilhisar",
+      "Kilis": "Elbeyli,Merkez,Musabeyli,Polateli",
+      "Kırıkkale": "Bahşılı,Balışeyh,Çelebi,Delice,Karakeçili,Keskin,Merkez,Sulakyurt,Yahşihan",
+      "Kırklareli": "Babaeski,Demirköy,Kofçaz,Lüleburgaz,Merkez,Pehlivanköy,Pınarhisar,Vize",
+      "Kırşehir": "Akçakent,Akpınar,Boztepe,Çiçekdağı,Kaman,Merkez,Mucur",
+      "Kocaeli": "Başiskele,Çayırova,Darıca,Derince,Dilovası,Gebze,Gölcük,İzmit,Kandıra,Karamürsel,Kartepe,Körfez",
+      "Konya": "Ahırlı,Akören,Akşehir,Altınekin,Beyşehir,Bozkır,Cihanbeyli,Çeltik,Çumra,Derbent,Derebucak,Doğanhisar,Emirgazi,Ereğli,Güneysınır,Hadim,Halkapınar,Hüyük,Ilgın,Kadınhanı,Karapınar,Karatay,Kulu,Meram,Sarayönü,Selçuklu,Seydişehir,Taşkent,Tuzlukçu,Yalıhüyük,Yunak",
+      "Kütahya": "Altıntaş,Aslanapa,Çavdarhisar,Domaniç,Dumlupınar,Emet,Gediz,Hisarcık,Merkez,Pazarlar,Simav,Şaphane,Tavşanlı",
+      "Malatya": "Akçadağ,Arapgir,Arguvan,Battalgazi,Darende,Doğanşehir,Doğanyol,Hekimhan,Kale,Kuluncak,Pütürge,Yazıhan,Yeşilyurt",
+      "Manisa": "Ahmetli,Akhisar,Alaşehir,Demirci,Gölmarmara,Gördes,Kırkağaç,Köprübaşı,Kula,Salihli,Sarıgöl,Saruhanlı,Selendi,Soma,Şehzadeler,Turgutlu,Yunusemre",
+      "Mardin": "Artuklu,Dargeçit,Derik,Kızıltepe,Mazıdağı,Midyat,Nusaybin,Ömerli,Savur,Yeşilli",
+      "Mersin": "Akdeniz,Anamur,Aydıncık,Bozyazı,Çamlıyayla,Erdemli,Gülnar,Mezitli,Mut,Silifke,Tarsus,Toroslar,Yenişehir",
+      "Muğla": "Bodrum,Dalaman,Datça,Fethiye,Kavaklıdere,Köyceğiz,Marmaris,Menteşe,Milas,Ortaca,Seydikemer,Ula,Yatağan",
+      "Muş": "Bulanık,Hasköy,Korkut,Malazgirt,Merkez,Varto",
+      "Nevşehir": "Acıgöl,Avanos,Derinkuyu,Gülşehir,Hacıbektaş,Kozaklı,Merkez,Ürgüp",
+      "Niğde": "Altunhisar,Bor,Çamardı,Çiftlik,Merkez,Ulukışla",
+      "Ordu": "Akkuş,Altınordu,Aybastı,Çamaş,Çatalpınar,Çaybaşı,Fatsa,Gölköy,Gülyalı,Gürgentepe,İkizce,Kabadüz,Kabataş,Korgan,Kumru,Mesudiye,Perşembe,Ulubey,Ünye",
+      "Osmaniye": "Bahçe,Düziçi,Hasanbeyli,Kadirli,Merkez,Sumbas,Toprakkale",
+      "Rize": "Ardeşen,Çamlıhemşin,Çayeli,Derepazarı,Fındıklı,Güneysu,Hemşin,İkizdere,İyidere,Kalkandere,Merkez,Pazar",
+      "Sakarya": "Adapazarı,Akyazı,Arifiye,Erenler,Ferizli,Geyve,Hendek,Karapürçek,Karasu,Kaynarca,Kocaali,Pamukova,Sapanca,Serdivan,Söğütlü,Taraklı",
+      "Samsun": "19 Mayıs,Alaçam,Asarcık,Atakum,Ayvacık,Bafra,Canik,Çarşamba,Havza,İlkadım,Kavak,Ladik,Salıpazarı,Tekkeköy,Terme,Vezirköprü,Yakakent",
+      "Siirt": "Baykan,Eruh,Kurtalan,Merkez,Pervari,Şirvan,Tillo",
+      "Sinop": "Ayancık,Boyabat,Dikmen,Durağan,Erfelek,Gerze,Merkez,Saraydüzü,Türkeli",
+      "Sivas": "Akıncılar,Altınyayla,Divriği,Doğanşar,Gemerek,Gölova,Gürün,Hafik,İmranlı,Kangal,Koyulhisar,Merkez,Suşehri,Şarkışla,Ulaş,Yıldızeli,Zara",
+      "Şanlıurfa": "Akçakale,Birecik,Bozova,Ceylanpınar,Eyyübiye,Halfeti,Haliliye,Harran,Hilvan,Karaköprü,Siverek,Suruç,Viranşehir",
+      "Şırnak": "Beytüşşebap,Cizre,Güçlükonak,İdil,Merkez,Silopi,Uludere",
+      "Tekirdağ": "Çerkezköy,Çorlu,Ergene,Hayrabolu,Kapaklı,Malkara,Marmaraereğlisi,Muratlı,Saray,Süleymanpaşa,Şarköy",
+      "Tokat": "Almus,Artova,Başçiftlik,Erbaa,Merkez,Niksar,Pazar,Reşadiye,Sulusaray,Turhal,Yeşilyurt,Zile",
+      "Trabzon": "Akçaabat,Araklı,Arsin,Beşikdüzü,Çarşıbaşı,Çaykara,Dernekpazarı,Düzköy,Hayrat,Köprübaşı,Maçka,Of,Ortahisar,Sürmene,Şalpazarı,Tonya,Vakfıkebir,Yomra",
+      "Tunceli": "Çemişgezek,Hozat,Mazgirt,Merkez,Nazımiye,Ovacık,Pertek,Pülümür",
+      "Uşak": "Banaz,Eşme,Karahallı,Merkez,Sivaslı,Ulubey",
+      "Van": "Bahçesaray,Başkale,Çaldıran,Çatak,Edremit,Erciş,Gevaş,Gürpınar,İpekyolu,Muradiye,Özalp,Saray,Tuşba",
+      "Yalova": "Altınova,Armutlu,Çınarcık,Çiftlikköy,Merkez,Termal",
+      "Yozgat": "Akdağmadeni,Aydıncık,Boğazlıyan,Çandır,Çayıralan,Çekerek,Kadışehri,Merkez,Saraykent,Sarıkaya,Sorgun,Şefaatli,Yenifakılı,Yerköy",
+      "Zonguldak": "Alaplı,Çaycuma,Devrek,Ereğli,Gökçebey,Kilimli,Kozlu,Merkez"
+    };
+
+    function normalize(str) {
+      return String(str)
+        .toLocaleLowerCase('tr')
+        .replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g')
+        .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c')
+        .replace(/İ/g, 'i').replace(/[^a-z0-9]/g, '');
+    }
+    function basHarfBuyut(s) {
+      return s.replace(/\b\p{L}/gu, c => c.toLocaleUpperCase('tr'));
+    }
+
+    const ilceIlSozlugu = {};   // ilçe (normalize) -> il
+    const ilSozlugu = new Map(); // il (normalize) -> il adı
+    const ilceAdlari = {};      // il -> Map(ilçe normalize -> düzgün yazılışı)
+
+    // Gaziantep en sona işlenir: aynı isimli ilçelerde Gaziantep öncelikli olur.
+    const ilSirasi = Object.keys(ilIlceData).filter(i => i !== 'Gaziantep').concat('Gaziantep');
+    for (const il of ilSirasi) {
+      ilSozlugu.set(normalize(il), il);
+      ilceAdlari[il] = new Map();
+      ilIlceData[il].split(',').forEach(ilce => {
+        const n = normalize(ilce);
+        ilceAdlari[il].set(n, ilce);
+        if (n === 'merkez') return; // "Merkez" tek başına il belirlemez
+        ilceIlSozlugu[n] = il;
+      });
+    }
+
+    function dosyaAnaliz(dosyaAdi) {
+      const ad = dosyaAdi.replace(/\.html?$/i, '');
+      const bolge = ad.replace(/-(yemek|hersey|her-sey)$/i, '');
+      let kelimeler = bolge.split(/[-_ ]+/).filter(Boolean);
+      const isTum = /(^|[-_ ])tum[-_ ]?ilceler$/i.test(bolge);
+
+      let il = 'Diğer';
+      for (const k of kelimeler) {
+        const n = normalize(k);
+        if (ilSozlugu.has(n)) { il = ilSozlugu.get(n); break; }
+        if (ilceIlSozlugu[n]) { il = ilceIlSozlugu[n]; break; }
+      }
+
+      let label = '';
+      if (!isTum) {
+        let kalan = kelimeler.slice();
+        if (kalan.length > 1 && ilSozlugu.has(normalize(kalan[0]))) kalan = kalan.slice(1); // il öneki
+        const ham = kalan.join(' ');
+        const nHam = normalize(ham);
+        if (il !== 'Diğer' && nHam === normalize(il)) {
+          label = 'Merkez';
+        } else if (il !== 'Diğer' && ilceAdlari[il].has(nHam)) {
+          label = ilceAdlari[il].get(nHam);
+        } else {
+          label = basHarfBuyut(ham);
+        }
+      }
+      return { il, label, dosya: dosyaAdi, tum: isTum };
+    }
+
+    function yolu(dosya) { return encodeURI(KLASOR + dosya); }
+
+    const IL_SAYFA = ["Adana", "Adıyaman", "Afyonkarahisar", "Aksaray", "Amasya", "Ankara", "Antalya", "Ardahan", "Artvin", "Aydın", "Ağrı", "Balıkesir", "Bartın", "Batman", "Bayburt", "Bilecik", "Bingöl", "Bitlis", "Bolu", "Burdur", "Bursa", "Denizli", "Diyarbakır", "Düzce", "Edirne", "Elazığ", "Erzincan", "Erzurum", "Eskişehir", "Gaziantep", "Giresun", "Gümüşhane", "Hakkâri","Hakkari", "Hatay", "Isparta", "İstanbul", "İzmir", "Iğdır", "Kahramanmaraş", "Karabük", "Karaman", "Kars", "Kastamonu", "Kayseri", "Kilis", "Kocaeli", "Konya", "Kütahya", "Kırklareli", "Kırıkkale", "Kırşehir", "Malatya", "Manisa", "Mardin", "Mersin", "Muğla", "Muş", "Nevşehir", "Niğde", "Ordu", "Osmaniye", "Rize", "Sakarya", "Samsun", "Siirt", "Sinop", "Sivas", "Tekirdağ", "Tokat", "Trabzon", "Tunceli", "Uşak", "Van", "Yalova", "Yozgat", "Zonguldak", "Çanakkale", "Çankırı", "Çorum", "Şanlıurfa", "Şırnak"]; // il.html olan iller (il_uret.py ile aynı)
+    function ciz(sorgu) {
+      const qn = normalize(sorgu || '');
+      container.innerHTML = '';
+
+      const gruplar = {};
+      tumRehberler.map(dosyaAnaliz).forEach(i => (gruplar[i.il] = gruplar[i.il] || []).push(i));
+      const iller = Object.keys(gruplar).sort((a, b) => {
+        if (a === 'Diğer') return 1;
+        if (b === 'Diğer') return -1;
+        const ia = SABIT_ILLER.indexOf(a), ib = SABIT_ILLER.indexOf(b);
+        if (ia >= 0 || ib >= 0) return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+        return a.localeCompare(b, 'tr');
+      });
+
+      let goruntulenen = 0;
+      iller.forEach(il => {
+        const tumu = gruplar[il].find(i => i.tum);
+        let ilceler = gruplar[il].filter(i => !i.tum)
+          .sort((a, b) => a.label.localeCompare(b.label, 'tr'));
+
+        if (qn) {
+          const ilEslesti = normalize(il).includes(qn);
+          if (!ilEslesti) {
+            ilceler = ilceler.filter(c => normalize(c.label).includes(qn) || normalize(c.dosya).includes(qn));
+            if (!ilceler.length) return;
+          }
+        }
+        goruntulenen++;
+
+        const d = document.createElement('details');
+        d.className = 'il';
+        if (qn) d.open = true;
+
+        const s = document.createElement('summary');
+        const ad = document.createElement('span');
+        ad.textContent = il;
+        const nIlce = gruplar[il].filter(i => !i.tum).length;
+        const nMekan = (tumu && ozet[tumu.dosya]) ? ozet[tumu.dosya] : gruplar[il].reduce((t, i) => t + (i.tum ? 0 : (ozet[i.dosya] || 0)), 0);
+        if (nMekan) {
+          const oz = document.createElement('small');
+          oz.className = 'ozet';
+          oz.textContent = (nIlce ? nIlce + ' ilçe · ' : '') + nMekan.toLocaleString('tr-TR') + ' mekan';
+          ad.appendChild(oz);
+        }
+        const ch = document.createElement('span');
+        ch.className = 'chev'; ch.textContent = '›';
+        s.append(ad, ch);
+        d.appendChild(s);
+        if (IL_SAYFA.includes(il)) {
+          const al = document.createElement('a');
+          al.className = 'il il-a';
+          al.href = 'il.html?il=' + encodeURIComponent(il);
+          al.append(ad, ch);
+          if (!qn || normalize(il).includes(qn)) { container.appendChild(al); return; }
+          // arama ilçe adıyla eşleşti: il satırı + sadece eşleşen ilçe düğmeleri
+          const w = document.createElement('div');
+          w.className = 'il-m';
+          const cs = document.createElement('div');
+          cs.className = 'chips';
+          ilceler.forEach(i => {
+            const a = document.createElement('a');
+            a.className = 'chip';
+            a.href = yolu(i.dosya);
+            a.textContent = i.label;
+            cs.appendChild(a);
+          });
+          w.append(al, cs);
+          container.appendChild(w);
+          return;
+        }
+
+        const ic = document.createElement('div');
+        ic.className = 'il-ic';
+
+        if (tumu) {
+          const a = document.createElement('a');
+          a.className = 'tum-btn';
+          a.href = yolu(tumu.dosya);
+          const t = document.createElement('span');
+          t.textContent = '📚  ' + (il === 'Diğer' ? '' : il + ' · ') + 'Tüm İlçeler';
+          const o = document.createElement('span');
+          o.className = 'ok'; o.textContent = '→';
+          a.append(t, o);
+          if (populer.includes(tumu.dosya)) {
+            const y = document.createElement('a');
+            y.className = 'tum-btn yenir-btn';
+            y.href = 'populer/' + encodeURI(tumu.dosya.replace('-Tum-Ilceler', ''));
+            const yt = document.createElement('span');
+            yt.textContent = '🍽  ' + ekDe(il) + ' neler yenir? · En çok sevilen yerler';
+            const yo = document.createElement('span');
+            yo.className = 'ok'; yo.textContent = '→';
+            y.append(yt, yo);
+            ic.appendChild(y);
+          }
+          ic.appendChild(a);
+        }
+
+        if (ilceler.length) {
+          if (tumu) {
+            const b = document.createElement('div');
+            b.className = 'alt-baslik';
+            b.textContent = 'İlçeler';
+            ic.appendChild(b);
+          }
+          const chips = document.createElement('div');
+          chips.className = 'chips';
+          ilceler.forEach(i => {
+            const a = document.createElement('a');
+            a.className = 'chip';
+            a.href = yolu(i.dosya);
+            a.textContent = i.label;
+            chips.appendChild(a);
+          });
+          ic.appendChild(chips);
+        }
+
+        d.appendChild(ic);
+        container.appendChild(d);
+      });
+
+      if (!goruntulenen) {
+        container.innerHTML = '<div class="state-msg">Eşleşen rehber bulunamadı.</div>';
+      }
+    }
+
+    searchInput.addEventListener('input', e => ciz(e.target.value));
+
+    function listeyiYukle(dosyalar) {
+      tumRehberler = dosyalar
+        .filter(f => /\.html?$/i.test(f) && !/^(index|harita|bolge)\.html?$/i.test(f))
+        .sort((a, b) => a.localeCompare(b, 'tr'));
+      ciz('');
+    }
+
+    function ekDe(s) {
+      const l = s.replace(/İ/g, 'i').replace(/I/g, 'ı').toLowerCase();
+      const v = l.match(/[aıoueiöü](?=[^aıoueiöü]*$)/);
+      const son = l[l.length - 1];
+      const unlu = 'aıoueiöü'.includes(son);
+      return s + "'" + ((!unlu && 'fstkçşhp'.includes(son)) ? 't' : 'd') + ((v && 'aıou'.includes(v[0])) ? 'a' : 'e');
+    }
+    // "Neler yenir?" sayfası olan iller (populer.json, programın 8 numaralı menüsü üretir)
+    let populer = [];
+    fetch('populer.json', { cache: 'no-cache' })
+      .then(r => r.ok ? r.json() : [])
+      .then(o => { populer = Array.isArray(o) ? o : []; if (tumRehberler.length) ciz(searchInput.value); })
+      .catch(() => {});
+
+    // Rehber başına mekan sayısı (ozet.json, GitHub Actions üretir; yoksa özet gösterilmez)
+    let ozet = {};
+    fetch('ozet.json', { cache: 'no-cache' })
+      .then(r => r.ok ? r.json() : {})
+      .then(o => { ozet = o || {}; if (tumRehberler.length) ciz(searchInput.value); })
+      .catch(() => {});
+
+    // 1) rehberler.json (GitHub Actions üretir)  2) olmazsa GitHub API
+    fetch('rehberler.json', { cache: 'no-cache' })
+      .then(r => { if (!r.ok) throw new Error('json yok'); return r.json(); })
+      .then(data => {
+        const dosyalar = Array.isArray(data)
+          ? data.map(x => typeof x === 'string' ? x : (x.file || x.name))
+          : (data && Array.isArray(data.files) ? data.files : Object.keys(data || {}));
+        listeyiYukle(dosyalar.filter(Boolean));
+      })
+      .catch(() => {
+        fetch('https://api.github.com/repos/cisey/LocalRadar/contents/rehberler')
+          .then(r => { if (!r.ok) throw new Error('api hata'); return r.json(); })
+          .then(dosyalar => listeyiYukle(dosyalar.map(f => f.name)))
+          .catch(() => {
+            container.innerHTML = '<div class="state-msg">Rehber listesi yüklenemedi.</div>';
+          });
+      });
+  </script>
+<script>/*temaPaketi*/
+(function(){
+  var d=document.documentElement,b=document.getElementById('temaBtn');if(!b)return;
+  function yaz(){var k=(d.dataset.tema||'dark')==='dark';b.textContent=k?'\u2600\uFE0F Açık':'\uD83C\uDF19 Koyu';
+    b.setAttribute('aria-label',k?'Açık temaya geç':'Koyu temaya geç');}
+  b.onclick=function(){var y=(d.dataset.tema||'dark')==='dark'?'light':'dark';d.dataset.tema=y;
+    try{localStorage.setItem('tema',y);}catch(e){}yaz();};
+  yaz();
+})();
+</script>
+<script>(function(){var b=document.getElementById('ekleBtn'),dp=null;if(!b)return;
+if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js')}catch(e){}}
+b.style.display='';window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
+window.addEventListener('appinstalled',function(){b.style.display='none'});
+b.onclick=function(){if(dp){dp.prompt();dp.userChoice.finally(function(){dp=null});return}
+ var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ toast(ios?'Safari\'de alttaki Paylaş (kare ve ok) simgesine dokun, sonra "Ana Ekrana Ekle"yi seç.':'Tarayıcı menüsünü (⋮) aç, "Ana ekrana ekle" ya da "Uygulamayı yükle"yi seç.')}})();</script>
+<div id="mperde"></div>
+<nav id="mcek"><h3 style="display:flex;align-items:center;justify-content:space-between">🧭 Lezzet Atlası<button aria-label="Menüyü kapat" onclick="document.getElementById('mperde').click()" style="background:none;border:0;color:inherit;font-size:26px;line-height:1;padding:2px 8px;cursor:pointer">×</button></h3><a href="kesfet.html">✨ Keşfet · Tüm Sayfalar</a><h4>Mekan Bul</h4><a href="yakinimda.html?mod=konum">📍 Yakınımdakiler</a><a href="yol.html">🛣️ Yol Üstü Lezzet Molası</a><a href="kumeler.html">🚶 Yürünebilir Kümeler</a><a href="ilce.html">⭐ İlçesinin Yıldızları</a><a href="harita.html">🗺️ Harita</a><h4>Listeler</h4><a href="ara.html">🔎 Türkiye Geneli Arama</a><a href="ulusal.html">🏆 En Popülerler</a><a href="gizli.html">💎 Gizli Cevherler</a><a href="ustalar.html">🍽️ Tek İşin Ustaları</a><a href="imza.html">🍢 İmza Lezzetler</a><h4>Rakamlarla Türkiye</h4><a href="dna.html">🧬 Lezzet DNA'sı</a><a href="enler.html">🏅 Türkiye'nin En'leri</a><a href="puanlama.html">ℹ️ Puanlama</a></nav>
+<script>(function(){var d=document.body,c=function(){d.classList.remove("macik")};document.getElementById("menuBtn").onclick=function(){d.classList.add("macik")};document.getElementById("mperde").onclick=c;document.addEventListener("keydown",function(e){if(e.key==="Escape")c()});var mc=document.getElementById("mcek"),sx=null,dx=0;mc.addEventListener("touchstart",function(e){sx=e.touches[0].clientX;dx=0;mc.style.transition="none"},{passive:true});mc.addEventListener("touchmove",function(e){if(sx===null)return;dx=Math.min(0,e.touches[0].clientX-sx);mc.style.transform="translateX("+dx+"px)"},{passive:true});mc.addEventListener("touchend",function(){if(sx===null)return;mc.style.transition="";mc.style.transform="";if(dx<-60)c();sx=null});document.getElementById("mcek").addEventListener("click",function(e){if(e.target.tagName=="A")c()})})();</script>
+<script>/*toast*/(function(){var t;window.toast=function(m,ms){var e=document.getElementById('toastKutu');if(!e){e=document.createElement('div');e.id='toastKutu';e.setAttribute('role','status');e.style.cssText='position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);max-width:88%;background:#1e293b;color:#f8fafc;border:1px solid rgba(148,163,184,.35);padding:12px 16px;border-radius:14px;font:600 13.5px/1.4 system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.45);opacity:0;transition:.25s;z-index:99;pointer-events:none;text-align:center';document.body.appendChild(e)}e.textContent=m;e.style.opacity=1;e.style.transform='translate(-50%,0)';clearTimeout(t);t=setTimeout(function(){e.style.opacity=0;e.style.transform='translate(-50%,20px)'},ms||4500)}})();</script>
+<script>/*temaSenkron*/(function(){function u(){try{var v=localStorage.getItem('tema');if(v!=='light'&&v!=='dark')return;document.documentElement.dataset.tema=v;var k=v==='dark';document.querySelectorAll('.tema-btn,#temaBtn').forEach(function(b){b.textContent=k?'\u2600\uFE0F Açık':'\uD83C\uDF19 Koyu';b.setAttribute('aria-label',k?'Açık temaya geç':'Koyu temaya geç')})}catch(e){}}addEventListener('pageshow',function(e){if(e.persisted)u()});addEventListener('storage',function(e){if(e.key==='tema')u()});document.addEventListener('visibilitychange',function(){if(!document.hidden)u()})})();</script><script src="nav.js"></script></body>
+</html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark light"><meta name="robots" content="noindex,nofollow"><title>Lezzet Atlası · Mekânlar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>try{const theme=localStorage.getItem('tema');if(theme==='light'||theme==='dark')document.documentElement.dataset.tema=theme}catch{}</script>
+<style>
+:root{
+  color-scheme:dark;--bg:#0b0f17;--card-bg:rgba(26,32,44,.7);--card-border:rgba(255,255,255,.08);
+  --card-hover:rgba(36,45,62,.9);--text-main:#f8fafc;--text-muted:#94a3b8;--accent:#38bdf8;
+  --accent-glow:rgba(56,189,248,.25);--control:rgba(255,255,255,.07);--option:#1a202c;--badge:rgba(56,189,248,.12);--gold:#fbbf24;
+}
+html[data-tema="light"]{
+  color-scheme:light;--bg:#f3f4f6;--card-bg:rgba(255,255,255,.92);--card-border:rgba(15,23,42,.12);
+  --card-hover:#e8edf4;--text-main:#111827;--text-muted:#5b6678;--accent:#0369a1;
+  --accent-glow:rgba(3,105,161,.18);--control:#fff;--option:#fff;--badge:rgba(3,105,161,.09);--gold:#92400e;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;background-color:var(--bg);color:var(--text-main);
+  background-image:radial-gradient(at 0% 0%,rgba(56,189,248,.12) 0,transparent 50%),radial-gradient(at 100% 100%,rgba(99,102,241,.12) 0,transparent 50%);
+  background-attachment:fixed;font:15px/1.45 'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased
+}
+html[data-tema="light"] body{background-image:radial-gradient(at 0% 0%,rgba(56,189,248,.14) 0,transparent 50%),radial-gradient(at 100% 100%,rgba(99,102,241,.10) 0,transparent 50%)}
+header{border-bottom:1px solid var(--card-border);background:var(--card-bg)}
+nav,main,footer{max-width:1240px;margin-inline:auto;padding-inline:24px}
+.top{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-block:8px}
+.top strong{font-weight:800;font-size:17px;letter-spacing:-.02em}.top-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.back-btn,.tema-btn{display:inline-flex;align-items:center;min-height:34px;padding:5px 11px;border-radius:20px;font:600 12px/1.2 'Plus Jakarta Sans',system-ui,sans-serif;text-decoration:none;color:var(--text-muted);white-space:nowrap}
+.back-btn,.tema-btn{background:var(--control);border:1px solid var(--card-border)}
+.back-btn:hover,.tema-btn:hover{color:var(--accent)}
+.intro{padding:23px 0 15px}h1{font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.2;letter-spacing:-.02em;margin:0}
+.intro p{max-width:720px;color:var(--text-muted);font-size:13.5px;margin:6px 0 0}
+form{display:grid;grid-template-columns:2fr repeat(3,minmax(0,1fr));gap:10px;border:1px solid var(--card-border);padding:12px;border-radius:16px;background:var(--card-bg)}
+form>div,.extra>div{min-width:0}label{font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px}
+input,select,button{font:inherit;color:inherit}input,select{min-height:42px;width:100%;max-width:100%;padding:0 10px;border:1px solid var(--card-border);border-radius:12px;background:var(--control)}
+input::placeholder{color:var(--text-muted)}select option{background:var(--option);color:var(--text-main)}
+button{cursor:pointer;border:1px solid var(--card-border);background:var(--control);border-radius:12px;padding:8px 12px;min-height:42px;font-weight:700}
+button:hover:not(:disabled){background:var(--card-hover);border-color:var(--accent)}button:disabled,select:disabled{opacity:.55}button:disabled{cursor:default}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px;box-shadow:0 0 0 3px var(--accent-glow)}
+.extra{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:10px 0 13px}.extra select{min-width:125px}.extra button{color:var(--accent);font-size:13px}
+.summary{border-top:1px solid var(--card-border);padding:12px 0 10px;display:flex;justify-content:space-between;gap:8px;align-items:center}.summary strong{font-size:14px}.summary span{color:var(--text-muted);font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.card{display:flex;flex-direction:column;border:1px solid var(--card-border);border-radius:16px;background:var(--card-bg);padding:12px;min-width:0}
+.location{color:var(--text-muted);font-size:12px;margin:0 0 3px;overflow-wrap:anywhere}
+.card h2{font-size:16px;font-weight:800;line-height:1.3;margin:0 0 6px;overflow-wrap:anywhere}
+.tag{font-size:11px;font-weight:700;color:var(--accent);background:var(--badge);border-radius:999px;padding:3px 8px;align-self:start}
+.meta{font-size:12px;color:var(--text-muted);margin:7px 0 8px}.meta strong{color:var(--gold);font-weight:800}
+.links{margin-top:auto;padding-top:5px;border-top:1px solid var(--card-border);display:flex;gap:4px 10px;justify-content:space-between;flex-wrap:wrap}
+.links a{display:inline-flex;align-items:center;min-height:34px;color:var(--accent);text-decoration:none;font-size:12px;font-weight:700}.links a:hover{text-decoration:underline}
+.pagination{display:flex;justify-content:center;align-items:center;gap:12px;padding:17px 0}.pagination span{font-size:13px;color:var(--text-muted)}
+footer{border-top:1px solid var(--card-border);padding-block:15px 24px;color:var(--text-muted);font-size:12px}
+#empty{padding:24px 8px;text-align:center;color:var(--text-muted)}[hidden]{display:none!important}
+@media(max-width:900px){form{grid-template-columns:repeat(2,minmax(0,1fr))}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){nav,main,footer{padding-inline:16px}.intro{padding:15px 0 12px}.search{grid-column:1/-1}.cards{grid-template-columns:1fr;gap:8px}}
+@media(max-width:360px){nav,main,footer{padding-inline:12px}.top strong{font-size:15px}.back-btn,.tema-btn{padding-inline:8px}}
+</style></head><body><header><nav class="top" aria-label="Üst menü"><strong>Lezzet Atlası</strong><div class="top-actions"><a class="back-btn" href="./">← Ana sayfaya dön</a><button class="tema-btn" id="temaBtn" type="button" aria-label="Açık temaya geç">☀️ Açık</button></div></nav></header><main><section class="intro"><h1>Türkiye’nin lezzet durakları</h1><p>İl, ilçe ve yemek türüne göre keşfet. Mevcut Türkiye geneli arama seçkisindeki en az 4,0 puanlı ve 50 yorumlu mekânlar.</p></section>
+<form id="filters" role="search"><div class="search"><label for="q">Mekân veya yemek adı</label><input id="q" type="search" placeholder="İsim, şehir veya ilçe ara…" autocomplete="off"></div><div><label for="city">İl</label><select id="city"><option value="">Tüm iller</option></select></div><div><label for="district">İlçe</label><select id="district" disabled><option value="">Önce il seç</option></select></div><div><label for="type">Yemek türü</label><select id="type"><option value="">Tümü</option></select></div></form>
+<div class="extra"><div id="ratingField"><label for="rating">En düşük puan</label><select id="rating"><option value="0">Tüm puanlar</option><option>4.0</option><option>4.5</option><option>4.7</option></select></div><div id="brandField"><label for="brand">Marka / şarj ağı</label><select id="brand"><option value="">Tüm markalar</option></select></div><div><label for="sort">Sıralama</label><select id="sort"><option value="name">İsme göre</option><option value="rating">En yüksek puan</option><option value="reviews">En çok yorum</option></select></div><button id="reset" type="button">Filtreleri temizle</button></div>
+<div class="summary" id="resultsTop"><strong id="count" role="status" aria-live="polite">Veriler yükleniyor…</strong><span id="range"></span></div><div id="cards" class="cards"></div><div id="empty" hidden>Bu filtrelerle sonuç bulunamadı. Aramanı değiştirebilir veya filtreleri temizleyebilirsin.</div><button id="retry" type="button" hidden>Yeniden dene</button><nav class="pagination" id="pagination" aria-label="Sonuç sayfaları" hidden><button id="prev" type="button">← Önceki</button><span id="page"></span><button id="next" type="button">Sonraki →</button></nav><noscript><p>Filtreleri ve kartları görüntülemek için JavaScript’i etkinleştirin.</p></noscript></main><footer>Puanlar Lezzet Atlası’nın mevcut Google Haritalar veri anlık görüntüsünden alınır.</footer>
+<script>
+'use strict';
+const FOOD=true;
+const $=id=>document.getElementById(id);
+const fold=s=>String(s??'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const order=new Intl.Collator('tr');
+const fields=['q','city','district','type','rating','brand','sort'];
+const BRANDS={OP:'Opet',PO:'Petrol Ofisi',SH:'Shell',TO:'Total',AY:'Aytemiz',AL:'Alpet',SU:'Sunpet',MO:'M Oil',TP:'TPPD',KA:'Kadoil'};
+let rows=[], page=1, pages=1;
+$('ratingField').hidden=!FOOD;$('brandField').hidden=FOOD;
+if(!FOOD){$('sort').querySelector('[value=rating]').remove();$('sort').querySelector('[value=reviews]').remove();}
+else $('sort').value='reviews';
+async function json(url){const response=await fetch(url);if(!response.ok)throw Error('Veri yüklenemedi');return response.json();}
+function options(id,values,placeholder){const select=$(id);select.replaceChildren(new Option(placeholder,''));[...new Set(values)].filter(Boolean).sort(order.compare).forEach(v=>select.add(new Option(v,v)));}
+function districts(){options('district',rows.filter(r=>r.city===$('city').value).map(r=>r.district),$('city').value?'Tüm ilçeler':'Önce il seç');$('district').disabled=!$('city').value;}
+function render(){
+ const terms=fold($('q').value).trim().split(/\s+/).filter(Boolean);
+ const list=rows.filter(r=>(!$('city').value||r.city===$('city').value)&&(!$('district').value||r.district===$('district').value)&&(!$('type').value||r.type===$('type').value)&&(!$('brand').value||r.brand===$('brand').value)&&r.rating>=Number($('rating').value)&&terms.every(t=>r.search.includes(t)));
+ const sort=$('sort').value;
+ list.sort((a,b)=>(sort==='rating'?b.rating-a.rating||b.reviews-a.reviews:sort==='reviews'?b.reviews-a.reviews||b.rating-a.rating:0)||order.compare(a.name,b.name));
+ pages=Math.max(1,Math.ceil(list.length/24));page=Math.min(Math.max(page,1),pages);
+ const start=(page-1)*24,shown=list.slice(start,start+24);
+ $('count').textContent=list.length.toLocaleString('tr')+(FOOD?' mekân':' istasyon');$('range').textContent=list.length?(start+1)+'–'+(start+shown.length)+' arası':'';
+ $('cards').innerHTML=shown.map(r=>{const coord=Number.isFinite(r.lat)&&Number.isFinite(r.lon);const query=coord?r.lat+','+r.lon:r.name+' '+r.city;const map='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query)+(r.pid?'&query_place_id='+encodeURIComponent(r.pid):'');const dir='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(query)+(r.pid?'&destination_place_id='+encodeURIComponent(r.pid):'');
+ const meta=FOOD?'<strong>★ '+r.rating.toFixed(1).replace('.',',')+'</strong> · '+r.reviews.toLocaleString('tr')+' Google yorumu':esc(r.brand)+(r.power?' · '+r.power+' kW':'')+(r.features?' · '+esc(r.features):'');
+ return '<article class="card"><p class="location">'+esc([r.city,r.district].filter(Boolean).join(' / '))+'</p><h2>'+esc(r.name)+'</h2><span class="tag">'+esc(r.type)+'</span><p class="meta">'+meta+'</p><div class="links"><a href="'+esc(map)+'" target="_blank" rel="noopener noreferrer">Haritada aç ↗</a><a href="'+esc(dir)+'" target="_blank" rel="noopener noreferrer">Yol tarifi ↗</a></div></article>'}).join('');
+ $('empty').hidden=!!list.length;$('pagination').hidden=!list.length;$('page').textContent=page+' / '+pages;$('prev').disabled=page===1;$('next').disabled=page===pages;
+ const params=new URLSearchParams();for(const id of fields){if($(id).value&&!(id==='rating'&&$(id).value==='0'))params.set(id,$(id).value);}if(page>1)params.set('page',page);history.replaceState(null,'',location.pathname+(params.size?'?'+params:'')+location.hash);
+}
+async function load(){
+ $('retry').hidden=true;$('count').textContent='Veriler yükleniyor…';
+ try{
+  if(FOOD){const data=await json('./ara_veri.json');rows=data.y.map(r=>({name:r[0],rating:r[1]/10,reviews:r[2],city:data.il[r[3]],district:data.ilce[r[4]],type:data.kat[r[5]],pid:r[6],lat:r[7]/10000,lon:r[8]/10000,brand:'',power:0,features:''}));}
+  else{const data=await Promise.all([json('./istasyonlar_yakit.json'),json('./istasyonlar_sarj.json')]);rows=data.flat().map(r=>({name:r.n,city:r.il,district:r.ic,type:r.tur==='sarj'?'Elektrikli şarj':'Akaryakıt',brand:BRANDS[r.m]||r.m||'',lat:r.e,lon:r.b,rating:0,reviews:0,power:Number(r.kw)||0,features:(r.f||[]).map(f=>({lpg:'LPG',dc:'DC hızlı şarj',ac:'AC şarj',market:'Market',yikama:'Yıkama'}[f]||'')).filter(Boolean).join(' · ')}));}
+  rows.forEach(r=>r.search=fold([r.name,r.city,r.district,r.type,r.brand].join(' ')));
+  options('city',rows.map(r=>r.city),'Tüm iller');options('type',rows.map(r=>r.type),'Tümü');options('brand',rows.map(r=>r.brand),'Tüm markalar');
+  const params=new URLSearchParams(location.search);for(const id of ['q','city','type','rating','brand','sort']){const value=params.get(id);if(value!==null&&(id==='q'||[...$(id).options].some(o=>o.value===value)))$(id).value=value;}
+  districts();const district=params.get('district');if([...$('district').options].some(o=>o.value===district))$('district').value=district;page=Math.max(1,parseInt(params.get('page'),10)||1);render();
+ }catch(e){$('count').textContent='Veriler yüklenemedi. Bağlantını kontrol edip yeniden deneyebilirsin.';$('retry').hidden=false;}
+}
+$('filters').addEventListener('submit',e=>e.preventDefault());
+for(const id of fields){$(id).addEventListener(id==='q'?'input':'change',()=>{if(id==='city')districts();page=1;render();});}
+$('reset').addEventListener('click',()=>{for(const id of fields)$(id).value=id==='rating'?'0':id==='sort'?(FOOD?'reviews':'name'):'';districts();page=1;render();});
+for(const [id,delta] of [['prev',-1],['next',1]])$(id).addEventListener('click',()=>{page+=delta;render();$('resultsTop').scrollIntoView({behavior:'smooth'});});
+$('retry').addEventListener('click',load);load();
+</script>
+<script>
+(()=>{
+ const root=document.documentElement,button=document.getElementById('temaBtn');
+ function showTheme(){const light=root.dataset.tema==='light';button.textContent=light?'🌙 Koyu':'☀️ Açık';button.setAttribute('aria-label',light?'Koyu temaya geç':'Açık temaya geç')}
+ function syncTheme(){try{const t=localStorage.getItem('tema');if(t==='light'||t==='dark')root.dataset.tema=t;else delete root.dataset.tema}catch{}showTheme()}
+ button.addEventListener('click',()=>{const t=root.dataset.tema==='light'?'dark':'light';root.dataset.tema=t;try{localStorage.setItem('tema',t)}catch{}showTheme()});
+ addEventListener('storage',e=>{if(e.key==='tema'||e.key===null)syncTheme()});
+ addEventListener('pageshow',e=>{if(e.persisted)syncTheme()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncTheme()});
+ showTheme();
+})();
+</script></body></html>
