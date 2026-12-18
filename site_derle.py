@@ -162,9 +162,9 @@ def site_dogrula(hedef_kok):
     for etiket in adresler:
         adres = urlsplit(etiket.text or "")
         yol = unquote(adres.path)
-        if adres.scheme != "https" or adres.netloc != "cisey.github.io" or not yol.startswith("/lezzet-atlasi/"):
+        if adres.scheme != "https" or adres.netloc != "cisey.github.io" or not yol.startswith("/yemek/"):
             raise RuntimeError(f"Sitemap adresi geçersiz: {etiket.text}")
-        hedef = kok / (yol.removeprefix("/lezzet-atlasi/") or "index.html")
+        hedef = kok / (yol.removeprefix("/yemek/") or "index.html")
         if not hedef.resolve().is_relative_to(kok.resolve()) or not hedef.is_file():
             raise RuntimeError(f"Sitemap hedefi bulunamadı: {etiket.text}")
 
@@ -196,7 +196,7 @@ def _yayin_hedefi(klasor):
 def _proje_alt_bilgisi(hedef):
     """Yayın paketindeki ana sayfalara ve üretilen rehberlere aynı bağlantıları koy."""
     projeler = "https://cisey.github.io/"
-    depo = "https://github.com/cisey/lezzet-atlasi"
+    depo = "https://github.com/cisey/yemek"
     for yol in hedef.rglob("*.html"):
         onceki = yol.read_text(encoding="utf-8")
         if "data-atlas-footer-links" in onceki:
@@ -306,8 +306,8 @@ def site_derle(cikti_klasoru=None, is_parcacigi=4):
             continue
         yol = Path(REPO_KOK) / ad
         onceki = yol.read_text(encoding="utf-8")
-        guncel = onceki.replace("/LocalRadar/", "/lezzet-atlasi/").replace(
-            "github.com/cisey/LocalRadar", "github.com/cisey/lezzet-atlasi"
+        guncel = onceki.replace("/LocalRadar/", "/yemek/").replace(
+            "github.com/cisey/LocalRadar", "github.com/cisey/yemek"
         )
         if guncel != onceki:
             yol.write_text(guncel, encoding="utf-8")

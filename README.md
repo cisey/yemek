@@ -4,7 +4,9 @@ Türkiye'nin **81 ilinin tamamı ve 600 ilçesi** (toplam **681 rehber · 172.00
 
 Bu depo, [Local Radar](https://github.com/cisey/local-radar) projesinin canlı çıktılarını, yapılandırılmış il veri katmanını (`data/iller/*.json`) ve Türkiye geneli keşif sayfalarını üreten betikleri barındırır; **GitHub Pages** üzerinden yayınlanır.
 
-👉 **Canlı site:** [https://cisey.github.io/lezzet-atlasi/](https://cisey.github.io/lezzet-atlasi/)
+👉 **Canlı site:** [https://cisey.github.io/yemek/](https://cisey.github.io/yemek/)
+
+GitHub Pages kaynağı: **GitHub Actions**. İl ve ilçe rehberleri ile arama dizinleri yayın iş akışında oluşturulur; main kökü doğrudan yayınlanmamalıdır.
 
 ## ✨ Özellikler ve Keşif Sayfaları
 
@@ -32,7 +34,7 @@ Rehberler yalnızca puana ya da yalnızca yorum sayısına göre dizilmez. Az sa
 - İlçe rehberlerinin üstündeki **En iyi 10** kutusuna yalnızca puanı **4,3+** ve yeterli yorumu olan yerler girer; çeşitlilik için aynı türden en fazla 3 yer yer alır (il birleşik rehberlerinde bunun yerine o ilin **Neler Yenir?** misafir rehberi sunulur).
 - Aynı mekan farklı taramalarda birden fazla kez bulunsa bile Google mekan kimliğine göre tek kayda indirilir.
 
-Tüm formüller, özel seçki kuralları ve canlı hesap makinesi için: [Puanlama nasıl çalışıyor?](https://cisey.github.io/lezzet-atlasi/puanlama.html)
+Tüm formüller, özel seçki kuralları ve canlı hesap makinesi için: [Puanlama nasıl çalışıyor?](https://cisey.github.io/yemek/puanlama.html)
 
 ## 🛠️ Mimari ve Veri Akışı
 
@@ -63,7 +65,7 @@ Bu depo **tek doğruluk kaynağı (Single Source of Truth)** olarak yapılandır
 ## 🤝 İlgili Projeler
 
 - [cisey/local-radar](https://github.com/cisey/local-radar): Modüler Python tarayıcı (`local_radar/`), masaüstü arayüzü, şablonlar ve gece tarama otomasyonu
-- [Gizlilik ve Çerez Bilgilendirmesi](https://cisey.github.io/lezzet-atlasi/gizlilik.html)
+- [Gizlilik ve Çerez Bilgilendirmesi](https://cisey.github.io/yemek/gizlilik.html)
 
 ## ⚠️ Uyarı
 

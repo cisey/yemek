@@ -42,7 +42,7 @@ from ortak import (
 import veri_cikar
 
 SABLON_KLASOR = os.path.join(REPO_KOK, "templates")
-SITE_TABAN_URL = "https://cisey.github.io/lezzet-atlasi/"
+SITE_TABAN_URL = "https://cisey.github.io/yemek/"
 _SABLON_ONBELLEK = {}
 
 BALIK_ALT = "Balık & Deniz Ürünleri"
