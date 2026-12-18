@@ -22,8 +22,9 @@ jobs:
           git merge-base --is-ancestor a629c9246a48df354c86900022d386e0ae09292c 150d7a0ebeb9fb572ae8878c656968863c7035b9
           git merge --no-commit --no-ff --allow-unrelated-histories -s ours 150d7a0ebeb9fb572ae8878c656968863c7035b9
           git read-tree --reset -u 150d7a0ebeb9fb572ae8878c656968863c7035b9
-          git rm --ignore-unmatch -r .github
+          git rm -f --ignore-unmatch -r .github
           git checkout HEAD -- .github
           git commit -m 'Lezzet Atlası kodunu, verisini ve kaynak geçmişini taşı'
+          git merge-base --is-ancestor a629c9246a48df354c86900022d386e0ae09292c HEAD
           git diff --exit-code 150d7a0ebeb9fb572ae8878c656968863c7035b9 HEAD -- data
           git push origin HEAD:refs/heads/main
