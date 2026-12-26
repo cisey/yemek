@@ -10,6 +10,7 @@ Kullanım (LocalRadar kökünden):
   python site_derle.py --cikti _site
 """
 import argparse
+from collections import defaultdict
 import json
 import os
 import shutil
@@ -113,12 +114,40 @@ def _betik_calistir(betik_adi, cwd=REPO_KOK):
         errors="replace",
     )
     sure = time.time() - t0
+    offline = os.environ.get("YEMEK_OFFLINE_BUILD") == "1"
     if p.returncode != 0:
+        if offline:
+            raise RuntimeError(f"{betik_adi} basarisiz oldu (kod {p.returncode}); ayrintilari ozel yerel ortamda inceleyin.")
         raise RuntimeError(
             f"{betik_adi} basarisiz oldu (kod {p.returncode}):\nSTDOUT:\n{p.stdout}\nSTDERR:\n{p.stderr}"
         )
-    ozet_satir = (p.stdout.strip().splitlines() or ["tamam"])[0]
+    # Generator diagnostics may contain facility records; never print them in public CI.
+    ozet_satir = "tamam" if offline else (p.stdout.strip().splitlines() or ["tamam"])[0]
     return betik_adi, sure, ozet_satir
+
+
+def arama_parcalarini_dogrula(kok):
+    """The index and its lazy-loaded province shards must be exactly consistent."""
+    root = Path(kok)
+    index = _json_oku(root / "ara_veri.json")
+    groups = defaultdict(list)
+    if not isinstance(index.get("y"), list) or not index["y"]:
+        raise RuntimeError("Arama dizini boş veya geçersiz")
+    for row in index["y"]:
+        if (not isinstance(row, list) or len(row) != 9 or type(row[1]) is not int
+                or not 0 <= row[1] <= 50 or type(row[3]) is not int
+                or not 0 <= row[3] < len(index["il"])):
+            raise RuntimeError("Arama dizini geçersiz puan veya il başvurusu içeriyor")
+        groups[row[3]].append(row)
+    shard_dir = root / "arama_veri"
+    expected = {f"{code}.json" for code in groups}
+    actual = {p.name for p in shard_dir.glob("*.json")}
+    if actual != expected:
+        raise RuntimeError("Arama parçaları dizinle eşleşmiyor")
+    for code, rows in groups.items():
+        if _json_oku(shard_dir / f"{code}.json") != rows:
+            raise RuntimeError("Arama parçası içeriği dizinle eşleşmiyor")
+    return len(expected)
 
 
 def site_dogrula(hedef_kok):
@@ -153,6 +182,7 @@ def site_dogrula(hedef_kok):
     populer_hedefler = [ad.replace("-Tum-Ilceler.html", ".html") for ad in populer_liste]
     if set(rehberler_liste) != set(rehber_dosyalar) or set(populer_hedefler) != set(populer_dosyalar):
         raise RuntimeError("Rehber veya Neler Yenir dizinindeki dosya adları yayın paketiyle eşleşmiyor.")
+    arama_parcalarini_dogrula(kok)
     indeks = _json_oku(kok / "rehber_indeks.json")
     kayip = {satir["f"] for satir in indeks} - set(rehber_dosyalar)
     if kayip:

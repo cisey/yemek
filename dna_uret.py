@@ -1,5 +1,6 @@
 """İllerin Lezzet DNA'sı -> dna.html. Repo kökünden: python3 dna_uret.py"""
 import re,json,collections,statistics
+from veri_kalite import kayit_puani
 from ortak import C, HARIC, gtag_oku, guvenli_yaz, illeri_oku, kara, temiz
 KISMI=300
 il_yer=collections.defaultdict(list);il_k=collections.defaultdict(collections.Counter);il_p=collections.defaultdict(list);il_y=collections.defaultdict(list);ad={}
@@ -9,9 +10,8 @@ for il, a, v in illeri_oku():
         if x.get('u') or x.get('S') not in C.POPULER_KATEGORIES if False else (x.get('u') or x.get('S') not in C.POPULER_KATEGORILER):continue
         n0=C._PUA.sub('',x['n']).strip();t=C._PUA.sub('',x.get('t') or '')
         if C._zincir_mi(n0) or kara(n0,t) or HARIC.search(C.fold(n0)):continue
-        try:p=float(str(x['p']).replace(',','.'))
-        except:continue
-        if not(0<p<=5):continue
+        p=kayit_puani(x)
+        if p is None:continue
         il_yer[il].append(dict(ad=temiz(n0),p=p,y=x.get('y') or 0,S=x['S'],c=(x.get('c') or '').strip(),l=x.get('l') or ''));il_k[il][x['S']]+=1;il_p[il].append(p);il_y[il].append(x.get('y') or 0)
 tum=collections.Counter()
 for c in il_k.values():tum.update(c)
@@ -47,7 +47,7 @@ for d in iller:
     if d['f'] in psira:en.append(['Puan cömertliği',f"{psira[d['f']]}. sıra",f"Ortanca puan {str(d['p']).replace('.',',')} · {pn} il içinde",''])
     d['en']=en
 veri=json.dumps(dict(kats=kats,tr=dict(pay={k:round(100*trpay[k],1) for k in kats},p=round(trp,2),y=int(try_),n=N),iller=iller),ensure_ascii=False,separators=(',',':'))
-S=open('ulusal_sablon.html',encoding='utf-8').read()
+with open('ulusal_sablon.html',encoding='utf-8') as sablon:S=sablon.read()
 CSS='''.sec{display:flex;gap:8px;margin-bottom:12px}.kr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
 .kr a{color:var(--accent);text-decoration:none}.kr h2{font-size:16px;margin-bottom:4px}.ozet{font-size:13px;color:var(--soft);margin:4px 0 8px}.ozet b{color:var(--gold)}
 .sat{display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:center;font-size:12px;margin:6px 0}.sat .kn{color:var(--muted);line-height:1.2}

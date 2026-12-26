@@ -1,5 +1,6 @@
 """Türkiye'nin En'leri -> enler.html. Repo kökünden: python3 enler_uret.py"""
 import re,json,collections,statistics,os
+from veri_kalite import kayit_puani
 from ortak import C, HARIC, gtag_oku, guvenli_yaz, illeri_oku, kara, marka, temiz
 KISMI=300
 yer=[];ad={}
@@ -9,9 +10,8 @@ for il, a, v in illeri_oku():
         if x.get('u') or x.get('S') not in C.POPULER_KATEGORILER or not x.get('l'):continue
         n0=C._PUA.sub('',x['n']).strip();t=C._PUA.sub('',x.get('t') or '')
         if C._zincir_mi(n0) or kara(n0,t) or HARIC.search(C.fold(n0)):continue
-        try:p=float(str(x['p']).replace(',','.'))
-        except:continue
-        if not(0<p<=5):continue
+        p=kayit_puani(x)
+        if p is None:continue
         yer.append(dict(ad=temiz(n0),il=a,ilce=(x.get('c') or '').strip() or 'Merkez',p=p,y=x.get('y') or 0,S=x['S'],l=x['l'],k=marka(n0)))
 Cm=sum(r['p'] for r in yer)/len(yer)
 for r in yer:r['G']=(r['y']*r['p']+250*Cm)/(r['y']+250)

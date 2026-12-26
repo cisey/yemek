@@ -3,6 +3,7 @@ Gerekenler: data/iller/ (veya rehberler/) ve mahalle_esle.json
 Kullanım (repo klasöründe):  python mahalle_uret.py"""
 import re,json,collections,os,sys
 from ortak import C, gtag_oku, guvenli_json_yaz, guvenli_yaz, illeri_oku, kara, temiz
+from veri_kalite import kayit_puani
 ESLE=json.load(open(sys.argv[1] if len(sys.argv)>1 else 'mahalle_esle.json',encoding='utf-8'))
 W=50
 def cid(l):
@@ -19,15 +20,14 @@ for il, adi, v in illeri_oku():
         if not e:continue
         n0=C._PUA.sub('',x['n']).strip();t=C._PUA.sub('',x.get('t') or '')
         if kara(n0,t):continue
-        try:p=float(str(x['p']).replace(',','.'))
-        except:p=0.0
-        if not(0<p<=5):p=0.0
+        p=kayit_puani(x)
+        if p is None:continue
         y=x.get('y') or 0
         s_=x.get('S') or 'Diğer'
         if s_ not in kidx:kidx[s_]=len(kats);kats.append(s_)
         ic=(x.get('c') or '').strip()
         if not ic:continue
-        G[ic][mtemiz(e[0])].append(((y/(y+W)*p+W/(y+W)*4.0) if p else -1,temiz(n0),p,y,kidx[s_],int(k.split(':')[1],16)))
+        G[ic][mtemiz(e[0])].append(((y/(y+W)*p+W/(y+W)*4.0),temiz(n0),p,y,kidx[s_],int(k.split(':')[1],16)))
     out={}
     for ic,M in G.items():
         L=[]
@@ -74,7 +74,7 @@ fetch("mahalle/"+encodeURIComponent(cur.f)+".json").then(function(r){return r.js
   var h='';L.slice(0,lim).forEach(function(z){h+='<details class="mh" data-i="'+V.i[sec.value].indexOf(z)+'"><summary><b>'+esc(z[0])+'</b><i>'+z[1]+' yer</i></summary><div class="mi"></div></details>'});
   if(L.length>lim)h+='<button class="dh" id="dah">Daha fazla göster ('+(L.length-lim)+')</button>';
   if(!L.length)h='<div class="bos">Bu aramaya uygun mahalle yok.</div>';
-  $("liste").innerHTML=h+FOOT;Array.prototype.forEach.call(document.querySelectorAll("details.mh"),function(dt){dt.ontoggle=function(){var b=dt.querySelector(".mi");if(!dt.open||b.firstChild)return;var z=V.i[sec.value][+dt.getAttribute("data-i")];b.innerHTML=z[2].map(function(r){return'<a class="ys" target="_blank" rel="noopener" href="https://www.google.com/maps?cid='+r[4]+'"><b>'+esc(r[0])+'</b><small>'+esc(V.k[r[3]])+(r[1]?' · ★ '+String(r[1]).replace(".",",")+' · '+tr(r[2])+' yorum':' · puan yok')+'</small></a>'}).join("")}});var d=$("dah");if(d)d.onclick=function(){lim+=40;ciz()}}
+  $("liste").innerHTML=h+FOOT;Array.prototype.forEach.call(document.querySelectorAll("details.mh"),function(dt){dt.ontoggle=function(){var b=dt.querySelector(".mi");if(!dt.open||b.firstChild)return;var z=V.i[sec.value][+dt.getAttribute("data-i")];b.innerHTML=z[2].map(function(r){return'<a class="ys" target="_blank" rel="noopener" href="https://www.google.com/maps?cid='+r[4]+'"><b>'+esc(r[0])+'</b><small>'+esc(V.k[r[3]])+(r[1]!=null?' · ★ '+String(r[1]).replace(".",",")+' · '+tr(r[2])+' yorum':' · puan yok')+'</small></a>'}).join("")}});var d=$("dah");if(d)d.onclick=function(){lim+=40;ciz()}}
  sec.onchange=function(){lim=40;ciz()};$("mara").oninput=function(){lim=40;ciz()};ciz();
 }).catch(function(){$("liste").innerHTML='<div class="bos">Mahalle verisi yüklenemedi.</div>'+FOOT});
 })();

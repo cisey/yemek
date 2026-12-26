@@ -1,5 +1,7 @@
 """İl sayfası -> il.html (il.html?il=Gaziantep). Repo kökünden: python3 il_uret.py"""
 import re,json,collections,statistics
+from veri_kalite import puan_sayi
+from veri_kalite import kayit_puani
 from ortak import C, DATA_ILCE_LISTESI, HARIC, gtag_oku, guvenli_yaz, illeri_oku, kara, temiz
 KISMI=300
 il_yer=collections.defaultdict(list);il_k=collections.defaultdict(collections.Counter);il_p=collections.defaultdict(list);il_y=collections.defaultdict(list);ad={}
@@ -9,9 +11,8 @@ for il, a, v in illeri_oku():
         if x.get('u') or x.get('S') not in C.POPULER_KATEGORIES if False else (x.get('u') or x.get('S') not in C.POPULER_KATEGORILER):continue
         n0=C._PUA.sub('',x['n']).strip();t=C._PUA.sub('',x.get('t') or '')
         if C._zincir_mi(n0) or kara(n0,t) or HARIC.search(C.fold(n0)):continue
-        try:p=float(str(x['p']).replace(',','.'))
-        except:continue
-        if not(0<p<=5):continue
+        p=kayit_puani(x)
+        if p is None:continue
         il_yer[il].append(dict(ad=temiz(n0),p=p,y=x.get('y') or 0,S=x['S'],c=(x.get('c') or '').strip(),l=x.get('l') or '',tg=t));il_k[il][x['S']]+=1;il_p[il].append(p);il_y[il].append(x.get('y') or 0)
 tum=collections.Counter()
 for c in il_k.values():tum.update(c)
@@ -156,7 +157,10 @@ for _d in D:_eslestir(_d)
 try:GMD=json.load(open('gurman.json',encoding='utf-8'))
 except Exception:GMD={}
 for _d in D:
-    _g=GMD.get(re.sub(r'[^a-z0-9]','',C.fold(_d['il'])),[]);_d['gm']=sorted(_g,key=lambda r:(-(1 if len(r)>5 else 0),-(r[6] if len(r)>6 else 0)))
+    _g=[list(r) for r in GMD.get(re.sub(r'[^a-z0-9]','',C.fold(_d['il'])),[])]
+    for row in _g:
+        if len(row)>6:row[6]=puan_sayi(row[6])
+    _d['gm']=sorted(_g,key=lambda r:(-(1 if len(r)>5 else 0),-(r[6] if len(r)>6 and r[6] is not None else -1)))
 JS='''<script>
 (function(){var D=%s,$=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -229,11 +233,11 @@ panel.onclose=function(){
  ac.focus({preventScroll:true});
 };
 ils.onchange=function(){ilceSec("");kaydet(true)};
-var BC={};function sk(r){var p=+r[1]||0,y=+r[2]||0;return p?(y*p+215)/(y+50):0}
+var BC={};function sk(r){var p=Number(r[1]),y=+r[2]||0;return r[1]!=null&&Number.isFinite(p)&&p>=0&&p<=5?(y*p+215)/(y+50):-1}
 function birles(n){if(BC[n])return BC[n];var m={},L=[];V.i[n].forEach(function(z){z[2].forEach(function(r){var k=r[4]||r[0];if(!m[k]){m[k]=1;L.push(r)}})});L.sort(function(a,b){return sk(b)-sk(a)});return BC[n]=[n+" · tüm mahalleler",L.length,L]}
 ms.onchange=function(){lim=adim;kaydir.scrollTop=0;goster();kaydet(true)};
 function goster(){if(!ils.value||!V){R.innerHTML="";return}var z=ms.value===""?birles(ils.value):V.i[ils.value][+ms.value],L=z[2].slice(0,lim);
-var GC={};(cur.gm||[]).forEach(function(g){if(g[5])GC[g[5]]=1});R.innerHTML='<div class="mh2">'+esc(z[0])+' · '+z[1]+' yer</div>'+L.map(function(r){return'<a class="ys2" target="_blank" rel="noopener" href="https://www.google.com/maps?cid='+r[4]+'"><b>'+(GC[r[4]]?'🎖️ ':'')+esc(r[0])+'</b><small>'+esc(V.k[r[3]])+(r[1]?' · ★ '+String(r[1]).replace(".",",")+' · '+tr(r[2])+' yorum':' · puan yok')+'</small></a>'}).join("")+(z[2].length>lim?'<button class="dh2" id="dah2">Daha fazla göster ('+(z[2].length-lim)+')</button>':"");
+var GC={};(cur.gm||[]).forEach(function(g){if(g[5])GC[g[5]]=1});R.innerHTML='<div class="mh2">'+esc(z[0])+' · '+z[1]+' yer</div>'+L.map(function(r){return'<a class="ys2" target="_blank" rel="noopener" href="https://www.google.com/maps?cid='+r[4]+'"><b>'+(GC[r[4]]?'🎖️ ':'')+esc(r[0])+'</b><small>'+esc(V.k[r[3]])+(r[1]!=null?' · ★ '+String(r[1]).replace(".",",")+' · '+tr(r[2])+' yorum':' · puan yok')+'</small></a>'}).join("")+(z[2].length>lim?'<button class="dh2" id="dah2">Daha fazla göster ('+(z[2].length-lim)+')</button>':"");
 var d=$("dah2");if(d)d.onclick=function(){
  var onceki=lim;lim+=adim;goster();
  var sonraki=R.querySelectorAll(".ys2")[onceki];
@@ -255,7 +259,7 @@ A.forEach(function(k){var L=O[k[0]];
  if(!L||!L.length){h+='<a class="ac2" href="'+k[4]+'"><span class="e">'+k[1]+'</span><span class="t"><b>'+k[2]+'</b><small>'+k[3]+'</small></span><span class="ch">›</span></a>';return}
  var onizleme=(k[0]==="imza"||k[0]==="gizli")?'<span class="secim-onizleme">'+esc(L[0][0])+'</span>':"";
  h+='<details class="ac2"><summary><span class="e">'+k[1]+'</span><span class="t"><b>'+k[2]+'</b><small>'+k[3]+'</small>'+onizleme+'</span><span class="ch">›</span></summary><div class="ic">'+L.map(function(r){return'<a class="ys" target="_blank" rel="noopener" href="'+esc(r[2])+'"><div><b>'+esc(r[0])+'</b><small>'+esc(r[1])+'</small></div></a>'}).join("")+'<a class="tm" href="'+k[4]+'">Tümünü gör →</a></div></details>'});
-if(cur.gm&&cur.gm.length){h+='<details class="ac2"><summary><span class="e">🎖️</span><span class="t"><b>Vedat Milor Tavsiyeleri</b><small>'+cur.gm.length+' mekan · Vedat Milor listesi</small></span><span class="ch">›</span></summary><div class="ic">'+cur.gm.map(function(g){var u=g[5]?'https://www.google.com/maps?cid='+g[5]:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(g[0]+' '+g[1]+' '+cur.il);return'<div class="cgr"><a class="cgv" style="margin:0" target="_blank" rel="noopener" href="'+u+'"><b>'+esc(g[0])+'</b><small>'+esc(g[1])+(g[6]?' · ★ '+String(g[6]).replace('.',',')+' · '+g[7]+' yorum':'')+'</small></a> <a class="cgk" style="display:inline" target="_blank" rel="noopener" href="'+g[2]+'">Vedat Milor ›</a></div>'}).join("")+'<div class="cgk">Mekan listesi: Vedat Milor (<a href="https://www.gurmanatlas.com" target="_blank" rel="noopener">gurmanatlas.com</a>). Puan ve yorum sayısı Google Haritalar verisidir.</div></div></details>'}
+if(cur.gm&&cur.gm.length){h+='<details class="ac2"><summary><span class="e">🎖️</span><span class="t"><b>Vedat Milor Tavsiyeleri</b><small>'+cur.gm.length+' mekan · Vedat Milor listesi</small></span><span class="ch">›</span></summary><div class="ic">'+cur.gm.map(function(g){var u=g[5]?'https://www.google.com/maps?cid='+g[5]:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(g[0]+' '+g[1]+' '+cur.il);return'<div class="cgr"><a class="cgv" style="margin:0" target="_blank" rel="noopener" href="'+u+'"><b>'+esc(g[0])+'</b><small>'+esc(g[1])+(g[6]!=null?' · ★ '+String(g[6]).replace('.',',')+' · '+g[7]+' yorum':'')+'</small></a> <a class="cgk" style="display:inline" target="_blank" rel="noopener" href="'+g[2]+'">Vedat Milor ›</a></div>'}).join("")+'<div class="cgk">Mekan listesi: Vedat Milor (<a href="https://www.gurmanatlas.com" target="_blank" rel="noopener">gurmanatlas.com</a>). Puan ve yorum sayısı Google Haritalar verisidir.</div></div></details>'}
 if(cur.cg&&cur.cg.length){var G=__CGG__,W=cur.cg.filter(function(r){return r[4]&&r[4].length}),nm=W.length;
  var rw=function(r){var v=r[4]&&r[4].length?'<details class="cgn"><summary>Nerede yenir?</summary>'+r[4].map(function(x){return'<a class="cgv" target="_blank" rel="noopener" href="https://www.google.com/maps?cid='+x[1]+'">'+esc(x[0])+'<small>★ '+String(x[2]).replace('.',',')+' · '+x[3]+' yorum</small></a>'}).join("")+'</details>':"";return'<div class="cgr"><b>'+esc(r[1])+'</b><small>'+esc(r[2])+(r[3]?' · '+r[3]:'')+'</small>'+v+'</div>'};
  var lst=function(L){var by={};L.forEach(function(r){(by[r[0]]=by[r[0]]||[]).push(r)});return G.map(function(g,i){var X=by[i];if(!X)return"";return'<div class="cgh">'+esc(g)+' ('+X.length+')</div>'+X.map(rw).join("")}).join("")};

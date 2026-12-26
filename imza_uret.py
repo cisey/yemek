@@ -1,5 +1,6 @@
 """İmza Lezzetler -> imza.html. Repo kökünden: python3 imza_uret.py"""
 import re,json,collections,os
+from veri_kalite import kayit_puani
 from ortak import C, HARIC, USTA_DIGER as DIGER, USTA_GR, gtag_oku, guvenli_yaz, illeri_oku, kara, marka, temiz
 DISLA={'Tavuk','Kumpir & Waffle','Simit & Poğaça','Kahvaltı'}
 GR=[(k,r) for k,r in USTA_GR if k not in DISLA]
@@ -11,10 +12,9 @@ for il, a, v in illeri_oku():
         if x.get('u') or x.get('S') not in C.POPULER_KATEGORILER or not x.get('l'):continue
         n0=C._PUA.sub('',x['n']).strip();t=C._PUA.sub('',x.get('t') or '')
         if C._zincir_mi(n0) or kara(n0,t) or HARIC.search(C.fold(n0)):continue
-        try:p=float(str(x['p']).replace(',','.'))
-        except:continue
+        p=kayit_puani(x)
         y=x.get('y') or 0
-        if y<30 or not 0<p<=5:continue
+        if y<30 or p is None:continue
         tot[a]+=1
         fa=C.fold(n0)+' | '+C.fold(t);hit=[k for k,r in GR if r.search(fa)]
         if 'Köfte' in hit and re.search(r'cig\s*kofte',fa):hit.remove('Köfte')
@@ -26,7 +26,7 @@ def fmt(x):return str(round(x,1)).replace('.',',')
 def mekan(a,k):
     L=hit_[(a,k)]
     for mp,my in ((4.3,100),(4.0,50),(0,0)):
-        c=[r for r in L if r['p']>=mp and r['y']>=my]
+        c=[r for r in L if r['p']>0 and r['p']>=mp and r['y']>=my]
         if len(c)>=1:break
     c.sort(key=lambda r:-(r['p']*min(1,r['y']/500)+r['y']/1e6));g=set();o=[]
     for r in c:
@@ -41,7 +41,9 @@ for a in sorted(tot):
     for k,n in gc[a].items():
         if n<MIN_N or G[k]<40:continue
         q=G[k]/N;e=((n+PRIOR*q)/(tot[a]+PRIOR))/q
-        if e>=MIN_E:o.append(dict(k=k,e=round(e,1),n=n,m=mekan(a,k)))
+        if e>=MIN_E:
+            suggested=mekan(a,k)
+            if suggested:o.append(dict(k=k,e=round(e,1),n=n,m=suggested))
     o.sort(key=lambda d:-d['e']);iller[a]=dict(n=tot[a],i=o[:3])
     for d in o:yemek[d['k']].append(dict(il=a,e=d['e'],n=d['n'],m=d['m'][:1]))
 yem={k:sorted(v,key=lambda d:-d['e'])[:10] for k,v in yemek.items()}

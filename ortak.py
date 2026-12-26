@@ -11,6 +11,7 @@ import json
 import os
 import re
 import sys
+from veri_kalite import puanli_kayit, kayit_puani
 
 REPO_KOK = os.path.dirname(os.path.abspath(__file__))
 DATA_KLASOR = os.path.join(REPO_KOK, "data")
@@ -411,7 +412,7 @@ def il_rehber_coz(il_veri, dosya_adi):
     if meta is None:
         slug = il_veri.get("slug") or ""
         if dosya_adi == f"{slug}-Tum-Ilceler.html":
-            ogeler = [{k: v for k, v in x.items() if k != "id"} for x in il_veri.get("I", [])]
+            ogeler = [{k: v for k, v in puanli_kayit(x).items() if k != "id"} for x in il_veri.get("I", [])]
             il_adi = il_adi_duzelt(il_veri.get("il") or slug, slug)
             meta = {
                 "dosya": dosya_adi,
@@ -437,7 +438,7 @@ def il_rehber_coz(il_veri, dosya_adi):
     else:
         ham = il_veri.get("I", [])
 
-    ogeler = [{k: v for k, v in x.items() if k != "id"} for x in ham]
+    ogeler = [{k: v for k, v in puanli_kayit(x).items() if k != "id"} for x in ham]
     o_dict = {ana: list(altlar) for ana, altlar in (meta.get("O") or il_veri.get("O") or {}).items()}
     for x in ogeler:
         a = x.get("A") or "Yemek"
@@ -488,7 +489,7 @@ def illeri_oku(il_klasoru=None, rehber_klasoru=None):
                 d = json.load(f)
             slug = d.get("slug") or os.path.splitext(os.path.basename(yol))[0]
             il_adi = il_adi_duzelt(d.get("il") or slug, slug)
-            yield slug, il_adi, {"O": d.get("O", {}), "I": d.get("I", [])}
+            yield slug, il_adi, {"O": d.get("O", {}), "I": [puanli_kayit(x) for x in d.get("I", [])]}
         return
 
     r_dir = rehber_klasoru or REHBER_KLASOR
@@ -497,7 +498,7 @@ def illeri_oku(il_klasoru=None, rehber_klasoru=None):
         ham_ad, v = html_const_v_oku(yol)
         if v is None:
             continue
-        yield slug, il_adi_duzelt(ham_ad, slug), v
+        yield slug, il_adi_duzelt(ham_ad, slug), {**v, "I": [puanli_kayit(x) for x in v.get("I", [])]}
 
 
 def temiz_satirlari_yukle(il_klasoru=None):
@@ -512,14 +513,13 @@ def temiz_satirlari_yukle(il_klasoru=None):
         for x in v.get("I", []):
             if x.get("S") not in C.POPULER_KATEGORILER or x.get("u") or not x.get("l"):
                 continue
-            try:
-                p = float(str(x["p"]).replace(",", "."))
-            except Exception:
+            p = kayit_puani(x)
+            if p is None:
                 continue
             n0 = C._PUA.sub("", x.get("n") or "").strip()
             t = C._PUA.sub("", x.get("t") or "")
             y = x.get("y") or 0
-            if not (0 < p <= 5) or C._zincir_mi(n0) or re.search(r"dinlenme|petrol|avm|otel", C.fold(n0 + " " + t)):
+            if C._zincir_mi(n0) or re.search(r"dinlenme|petrol|avm|otel", C.fold(n0 + " " + t)):
                 continue
             if kara(n0, t):
                 if p >= MIN_P and y >= MIN_Y:

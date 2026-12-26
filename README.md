@@ -8,7 +8,7 @@ Bu depo, [Local Radar](https://github.com/cisey/local-radar) projesinin canlı �
 
 👉 **Canlı site:** [https://cisey.github.io/yemek/](https://cisey.github.io/yemek/)
 
-GitHub Pages kaynağı: **GitHub Actions**. İl ve ilçe rehberleri ile arama dizinleri yayın iş akışında oluşturulur; main kökü doğrudan yayınlanmamalıdır.
+Hedef yayın kaynağı **yalnız GitHub Actions**. İl ve ilçe rehberleri ile arama dizinleri yayın iş akışında oluşturulur; main kökü doğrudan yayınlanmamalıdır. [Yayın geçişi ve veri kalite kontrolü](YAYIN-KALITE.md) bakımcı onayı gerektirir.
 
 ## ✨ Özellikler ve Keşif Sayfaları
 
@@ -25,7 +25,7 @@ GitHub Pages kaynağı: **GitHub Actions**. İl ve ilçe rehberleri ile arama di
   - **Yol Üstü Lezzet Molası (`yol.html`):** 21 ana şehirlerarası güzergâhta anayoldan en fazla 3 km sapmayla ulaşılan en iyi mola yerleri
   - **İllerin Lezzet DNA'sı (`dna.html`) & Türkiye'nin En'leri (`enler.html`) & İlçesinin Yıldızları (`ilce.html`)**
 - 🍴 **Neler Yenir? (`populer/`):** 81 il ve büyük/turistik ilçeler için tek bakışlık misafir lezzet rehberleri (320+ sayfa)
-- 🧭 **Doğru ilçe ataması:** Her mekan koordinatından gerçek il ve ilçesine (`geoBoundaries` sınır poligonlarıyla) yerleştirilir; komşu ilçenin mekanı yanlış rehberde görünmez
+- 🧭 **İlçe ataması:** Kaynak ilçe bilgisi ve rehber üyeliği farklı olabilir; tutarsızlıklar yerel inceleme listesine alınır. Henüz doğrulanmayan atamalar otomatik taşınmaz.
 
 ## ⭐ Sıralama Nasıl Yapılıyor?
 
@@ -53,9 +53,9 @@ Bu depo **tek doğruluk kaynağı (Single Source of Truth)** olarak yapılandır
      - `rehber_uret.py` ile `templates/` şablonlarından **681 rehber HTML** ve **297+ "Neler yenir?" (`populer/`)** sayfasını derler,
      - 14 Türkiye geneli keşif betiğini (`ara`, `ulusal`, `gizli`, `ustalar`, `imza`, `ilce`, `dna`, `kumeler`, `yol`, `mahalle`, `kesfet`, `indeks`, `enler`, `il`) çalıştırır,
      - `seo_ekle.py` ile canonical, Open Graph, `schema.org/ItemList`, `sitemap.xml` ve `robots.txt` üretir,
-     - `_site/` paketini bütünlük kontrolünden geçirip `actions/deploy-pages` ile doğrudan GitHub Pages'a yayınlar.
+     - `_site/` paketini bütünlük ve kaynak kalite kontrolünden geçirir. Taslak PR yalnız derleme/test çalıştırır; ana dalda Pages kaynağı GitHub Actions ise `actions/deploy-pages` yayınlar. Ayarı kendiliğinden değiştirmez.
    - Türetilmiş HTML ve dizin dosyaları `.gitignore` ile repo geçmişinin dışında tutulur; böylece repo şişmez ve bot kaynaklı merge çakışması yaşanmaz.
-   - Yerelde tam önizleme derlemek için `python site_derle.py --cikti _site` komutunu çalıştır (tek il için `python rehber_uret.py --il Gaziantep`). Eski derleyiciden kalma bir çıktı klasörü varsa ilk derlemede yeni bir klasör adı kullan. Derleyici, doğrulamadan sonra kendi işaretini taşıyan yayın paketini yeniler.
+   - Yerelde tam önizleme derlemek için `python veri_kalite.py --check` ve `python site_derle.py --cikti _site` komutlarını çalıştır (tek il için `python rehber_uret.py --il Gaziantep`). Eski derleyiciden kalma bir çıktı klasörü varsa ilk derlemede yeni bir klasör adı kullan. Derleyici, doğrulamadan sonra kendi işaretini taşıyan yayın paketini yeniler.
 
 ## 🗺️ Veri Kaynakları ve Lisanslar
 

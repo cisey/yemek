@@ -1,5 +1,6 @@
 """İlçesinin Yıldızları -> ilce.html. Repo kökünden: python3 ilce_uret.py"""
 import re,json,collections,statistics
+from veri_kalite import kayit_puani
 from ortak import C, HARIC, gtag_oku, guvenli_yaz, illeri_oku, kara, marka, temiz
 MIN_N,MAX_N,MIN_P,MIN_Y,PAY=15,200,4.4,100,0.15
 ilcel=collections.defaultdict(list);ad={}
@@ -9,10 +10,9 @@ for il, a, v in illeri_oku():
         if x.get('u') or x.get('S') not in C.POPULER_KATEGORILER or not x.get('l'):continue
         n0=C._PUA.sub('',x['n']).strip();t=C._PUA.sub('',x.get('t') or '')
         if C._zincir_mi(n0) or kara(n0,t) or HARIC.search(C.fold(n0)):continue
-        try:p=float(str(x['p']).replace(',','.'))
-        except:continue
+        p=kayit_puani(x)
         c=(x.get('c') or '').strip()
-        if not c or C.fold(c)=='merkez' or not(0<p<=5) or not x.get('e'):continue
+        if not c or C.fold(c)=='merkez' or p is None or not x.get('e'):continue
         ilcel[(il,c)].append(dict(il=ad[il],c=c,n=temiz(n0),p=p,y=x.get('y') or 0,S=x['S'],l=x['l'],e=x['e'],b=x['b'],k=marka(n0)))
 IZIN={'Istanbul':'sile silivri catalca adalar','Ankara':'beypazari kizilcahamam nallihan ayas gudul sereflikochisar polatli haymana kalecik camlidere elmadag evren bala kahramankazan golbasi akyurt','Izmir':'cesme urla foca seferihisar odemis tire bergama selcuk dikili karaburun beydag kiraz bayindir torbali menderes kinik kemalpasa aliaga'}
 out=[];elenen_buyuk=0
