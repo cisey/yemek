@@ -1,0 +1,37 @@
+{
+  "district_conflicts": [
+    {
+      "conflicts": 10,
+      "guide": "Aydintepe.html",
+      "memberships": 23,
+      "province": "Bayburt"
+    },
+    {
+      "conflicts": 2,
+      "guide": "Nizip.html",
+      "memberships": 523,
+      "province": "Gaziantep"
+    },
+    {
+      "conflicts": 1922,
+      "guide": "Sahinbey.html",
+      "memberships": 3955,
+      "province": "Gaziantep"
+    },
+    {
+      "conflicts": 56,
+      "guide": "Tonya.html",
+      "memberships": 80,
+      "province": "Trabzon"
+    }
+  ],
+  "issue_counts": {
+    "district_conflict": 1990,
+    "invalid_rating": 1,
+    "multiple_district_guides": 1343,
+    "multiple_provinces": 7
+  },
+  "provinces": 81,
+  "schema": 1,
+  "unresolved_sha256": "5d05e30d956ec207849064fd02f59ffb5beb521a2f2fcf2745119cc957ef61a8"
+}

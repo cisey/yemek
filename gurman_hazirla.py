@@ -3,6 +3,7 @@ Kullanim: gurmanatlas_ham.json (Gurmanatlas'tan indirilen ham dosya) ayni klasor
 Sadece mekan adi, ilce, koordinat ve Gurmanatlas baglantisi alinir. Meyhane/bar ve alkollu mekanlar alinmaz."""
 import re,json,math,os,sys
 from ortak import C, guvenli_json_yaz, guvenli_yaz, illeri_oku, kara
+from veri_kalite import kayit_puani
 HAM=sys.argv[1] if len(sys.argv)>1 else 'gurmanatlas_ham.json'
 d=json.load(open(HAM,encoding='utf-8'));f=d['fields'];P=[dict(zip(f,p)) for p in d['points']]
 nz=lambda t:re.sub(r'[^a-z0-9]','',C.fold(t))
@@ -39,8 +40,7 @@ for g in G:
     r=[g['ad'],g['ilce'],g['url'],round(g['lat'],5),round(g['lng'],5)]
     if best:
         x=best[1];eş+=1
-        try:pp=float(str(x['p']).replace(',','.'))
-        except:pp=0
+        pp=kayit_puani(x)
         r+= [cid(x.get('l')),pp,x.get('y') or 0]
     else:eşsiz.append(g['ad']+' ('+g['ilce']+', '+g['il']+')')
     OUT.setdefault(nz(g['il']),[]).append(r)

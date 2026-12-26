@@ -1,18 +1,21 @@
 name: Siteyi Derle ve Yayinla (GitHub Pages)
 
 on:
+  pull_request:
+    branches: [ main ]
   push:
-    branches: [ main, master ]
+    branches: [ main ]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: "pages"
+  group: pages-build-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: false
+
+env:
+  YEMEK_OFFLINE_BUILD: "1"
 
 jobs:
   build:
@@ -26,21 +29,44 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Kaynak kalite kontrolu (yalniz toplu ozet)
+        run: python3 veri_kalite.py --check
+
       - name: Tum siteyi data/iller/*.json kaynagindan derle ve dogrula
         run: python3 site_derle.py --cikti _site
 
-      - name: Pages paketini yukle
+      - name: Testleri calistir
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Pages paketini yukle (yalniz ana dal)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
   deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Tek yetkili kaynak GitHub Actions olmali
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          source_type=$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq '.build_type // "unknown"')
+          if [ "$source_type" != "workflow" ]; then
+            echo "::error::Settings > Pages > Source GitHub Actions olmadan yayin yapilmaz. Mevcut ayar otomatik degistirilmedi."
+            exit 1
+          fi
       - name: GitHub Pages'a yayinla
         id: deployment
         uses: actions/deploy-pages@v4

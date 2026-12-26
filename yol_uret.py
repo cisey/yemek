@@ -76,6 +76,9 @@ def osrm_rota(ad, noktalar):
         with open(cache_yolu, encoding="utf-8") as fh:
             return json.load(fh)
 
+    if os.environ.get("YEMEK_OFFLINE_BUILD") == "1":
+        raise RuntimeError("Çevrimdışı derleme: rota önbelleği eksik")
+
     # OSRM koordinatları boylam,enlem sırasıyla ister
     koord = ";".join(f"{lon:.5f},{lat:.5f}" for lat, lon in noktalar)
     url = f"https://router.project-osrm.org/route/v1/driving/{koord}?overview=full&geometries=geojson"

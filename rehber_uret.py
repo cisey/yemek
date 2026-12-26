@@ -40,6 +40,7 @@ from ortak import (
     slug_temiz,
 )
 import veri_cikar
+from veri_kalite import kayit_puani, puanli_kayit
 
 SABLON_KLASOR = os.path.join(REPO_KOK, "templates")
 SITE_TABAN_URL = "https://cisey.github.io/yemek/"
@@ -163,7 +164,7 @@ def _veri_temizle(veri):
     for x in veri.get("I", []):
         if _yemek_disi_mi(x.get("t", "")):
             continue
-        item = {k: v for k, v in x.items() if k != "id"}
+        item = {k: v for k, v in puanli_kayit(x).items() if k != "id"}
         for k in ("n", "t"):
             v = item.get(k)
             if v and C._PUA.search(v):
@@ -262,11 +263,9 @@ def populer_ilce_uygun_mu(v_dict, dosya_adi):
         return True
     n = 0
     for x in ogeler:
-        try:
-            if not x.get("u") and float(str(x.get("p", "0")).replace(",", ".")) >= 4.0 and (x.get("y") or 0) >= POPULER_ILCE_YORUM:
-                n += 1
-        except ValueError:
-            pass
+        p = kayit_puani(x)
+        if p is not None and p >= 4.0 and (x.get("y") or 0) >= POPULER_ILCE_YORUM:
+            n += 1
     return n >= POPULER_ILCE_MIN_POPULER
 
 
@@ -277,11 +276,11 @@ def populer_html_uret(veri, dosya_adi, ad=None, ust=None, tarih=None, seo="", sa
     for raw in veri.get("I", []):
         if raw.get("S") not in POPULER_KATEGORILER or raw.get("u") or not raw.get("l"):
             continue
-        x = dict(raw)
-        try:
-            x["_p"] = float(str(x.get("p", "0")).replace(",", "."))
-        except ValueError:
+        p = kayit_puani(raw)
+        if p is None:
             continue
+        x = puanli_kayit(raw)
+        x["_p"] = p
         x["n"] = C._PUA.sub("", x.get("n") or "").strip()
         x["t"] = C._PUA.sub("", x.get("t") or "").strip()
         hepsi.append(x)
