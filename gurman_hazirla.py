@@ -4,6 +4,8 @@ Sadece mekan adi, ilce, koordinat ve Gurmanatlas baglantisi alinir. Meyhane/bar 
 import re,json,math,os,sys
 from ortak import C, guvenli_json_yaz, guvenli_yaz, illeri_oku, kara
 from veri_kalite import kayit_puani
+from gurman_kalite import province
+from collections import Counter
 HAM=sys.argv[1] if len(sys.argv)>1 else 'gurmanatlas_ham.json'
 d=json.load(open(HAM,encoding='utf-8'));f=d['fields'];P=[dict(zip(f,p)) for p in d['points']]
 nz=lambda t:re.sub(r'[^a-z0-9]','',C.fold(t))
@@ -27,8 +29,10 @@ for il, _adi, v in illeri_oku():
         if x.get('e') and x.get('b'):yer.setdefault(nz(il),[]).append(x)
 OUT={};eş=0;eşsiz=[]
 for g in G:
-    best=None
-    for x in yer.get(nz(g['il']),[]) or sum(yer.values(),[]):
+    candidates=[]
+    target=province(g['il'],yer)
+    if target is None:continue
+    for x in yer.get(target,[]):
         if abs(x['e']-g['lat'])>0.006 or abs(x['b']-g['lng'])>0.008:continue
         m=hv(g['lat'],g['lng'],x['e'],x['b'])
         a,b=tk(g['ad']),tk(C._PUA.sub('',x['n']))
@@ -36,7 +40,8 @@ for g in G:
         # ad birebir ayniysa 600 m'ye, benzerse 150 m'ye kadar kabul
         if (ov>=0.999 and a==b and m<=600) or (m<=150 and (ov>=0.5 or (m<40 and ov>0))):
             sc=ov*100-m/5
-            if not best or sc>best[0]:best=(sc,x,m)
+            candidates.append((sc,x,m))
+    best=candidates[0] if len(candidates)==1 else None
     r=[g['ad'],g['ilce'],g['url'],round(g['lat'],5),round(g['lng'],5)]
     if best:
         x=best[1];eş+=1
@@ -44,6 +49,10 @@ for g in G:
         r+= [cid(x.get('l')),pp,x.get('y') or 0]
     else:eşsiz.append(g['ad']+' ('+g['ilce']+', '+g['il']+')')
     OUT.setdefault(nz(g['il']),[]).append(r)
+counts=Counter(r[5] for rows in OUT.values() for r in rows if len(r)>5 and r[5])
+for rows in OUT.values():
+    for r in rows:
+        if len(r)>5 and counts[r[5]]>1:r[5:8]=['',None,0]
 guvenli_json_yaz('gurman.json',OUT)
 print('Turkiye mekan',len(G),'eslesen',eş,'eslesmeyen',len(eşsiz));print('alkol/bar diye alinmayan:',dis)
 guvenli_yaz('gurman_eslesmeyen.txt','\n'.join(eşsiz))

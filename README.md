@@ -2,7 +2,7 @@
 
 **Kod lisansı:** [MIT](LICENSE), yalnızca `cisey` tarafından yazılan özgün kodu kapsar. Mekân kayıtları, puan ve yorum verileri, harita, sınır, görsel ve üçüncü taraf içerikler kendi kaynak koşullarına tabidir.
 
-Türkiye'nin **81 ilinin tamamı ve 600 ilçesi** (toplam **681 rehber · 172.000+ mekan**) için hazırlanmış, Google Haritalar verisine dayalı etkileşimli yeme-içme ve keşif rehberleri.
+Türkiye'nin **81 ilinin tamamı ve 601 ilçesi** (toplam **682 rehber · 174.000+ kaynak kayıt**) için hazırlanmış, Google Haritalar verisine dayalı etkileşimli yeme-içme ve keşif rehberleri.
 
 Bu depo, [Local Radar](https://github.com/cisey/local-radar) projesinin canlı çıktılarını, yapılandırılmış il veri katmanını (`data/iller/*.json`) ve Türkiye geneli keşif sayfalarını üreten betikleri barındırır; **GitHub Pages** üzerinden yayınlanır.
 
@@ -22,9 +22,9 @@ Hedef yayın kaynağı **yalnız GitHub Actions**. İl ve ilçe rehberleri ile a
   - **Tek İşin Ustaları (`ustalar.html`):** 20 yemek dalında yalnızca tek bir işe odaklanan ustalar
   - **İmza Lezzetler (`imza.html`):** Her ilde Türkiye ortalamasının katbekat üstünde yoğunlaşan yöresel yemekler
   - **Yürünebilir Lezzet Kümeleri (`kumeler.html`):** 250 m çevrede farklı türlerde en az 5 kaliteli mekan bulunan gastronomi durakları
-  - **Yol Üstü Lezzet Molası (`yol.html`):** 21 ana şehirlerarası güzergâhta anayoldan en fazla 3 km sapmayla ulaşılan en iyi mola yerleri
+  - **Yol Üstü Lezzet Molası (`yol.html`):** 20 ana şehirlerarası güzergâhta anayoldan en fazla 3 km sapmayla ulaşılan en iyi mola yerleri
   - **İllerin Lezzet DNA'sı (`dna.html`) & Türkiye'nin En'leri (`enler.html`) & İlçesinin Yıldızları (`ilce.html`)**
-- 🍴 **Neler Yenir? (`populer/`):** 81 il ve büyük/turistik ilçeler için tek bakışlık misafir lezzet rehberleri (320+ sayfa)
+- 🍴 **Neler Yenir? (`populer/`):** 81 il ve büyük/turistik ilçeler için tek bakışlık misafir lezzet rehberleri (297 sayfa)
 - 🧭 **İlçe ataması:** Kaynak ilçe bilgisi ve rehber üyeliği farklı olabilir; tutarsızlıklar yerel inceleme listesine alınır. Henüz doğrulanmayan atamalar otomatik taşınmaz.
 
 ## ⭐ Sıralama Nasıl Yapılıyor?
@@ -44,13 +44,13 @@ Bu depo **tek doğruluk kaynağı (Single Source of Truth)** olarak yapılandır
 
 1. **Tarama ve JSON Güncelleme ([cisey/local-radar](https://github.com/cisey/local-radar)):** Python tarama motoru ilçeleri tarar; `gece_tarama.py` yalnızca ilgili ilin `data/iller/<Il>.json` (Şema v2) ve `data/ilce_listesi.json` dosyalarını artımlı olarak güncelleyip tek commit'te bu depoya gönderir.
 2. **Yapılandırılmış Veri Katmanı (`data/`):**
-   - `data/iller/<Il>.json`: 81 ilin tekil mekan havuzu (Google Place ID ile benzersiz) + il ve 600 ilçe rehberinin tüm meta verileri ve mekan kimlik listeleri.
-   - `data/ilce_listesi.json`: 681 rehberin özet, merkez ve sınır kutusu dizini.
+   - `data/iller/<Il>.json`: 81 ilin tekil mekan havuzu (Google Place ID ile benzersiz) + il ve 601 ilçe rehberinin tüm meta verileri ve mekan kimlik listeleri.
+   - `data/ilce_listesi.json`: 682 rehberin özet, merkez ve sınır kutusu dizini.
    - `data/yol_cache/`: 20 şehirlerarası güzergâhın çevrimdışı OSRM rota geometrileri.
    - `ortak.py`: Tüm üretim betikleri için ortak JSON okuma, metin normalizasyonu, zincir/alkol/yemek-dışı filtreleme ve atomik dosya yazma katmanı.
 3. **Otomatik Derleme ve Yayın (`.github/workflows/deploy-pages.yml`):**
    - `main` dalına her push'ta GitHub Actions `python3 site_derle.py --cikti _site` komutunu çalıştırır:
-     - `rehber_uret.py` ile `templates/` şablonlarından **681 rehber HTML** ve **297+ "Neler yenir?" (`populer/`)** sayfasını derler,
+     - `rehber_uret.py` ile `templates/` şablonlarından **682 rehber HTML** ve **297 "Neler yenir?" (`populer/`)** sayfasını derler,
      - 14 Türkiye geneli keşif betiğini (`ara`, `ulusal`, `gizli`, `ustalar`, `imza`, `ilce`, `dna`, `kumeler`, `yol`, `mahalle`, `kesfet`, `indeks`, `enler`, `il`) çalıştırır,
      - `seo_ekle.py` ile canonical, Open Graph, `schema.org/ItemList`, `sitemap.xml` ve `robots.txt` üretir,
      - `_site/` paketini bütünlük ve kaynak kalite kontrolünden geçirir. Taslak PR yalnız derleme/test çalıştırır; ana dalda Pages kaynağı GitHub Actions ise `actions/deploy-pages` yayınlar. Ayarı kendiliğinden değiştirmez.
