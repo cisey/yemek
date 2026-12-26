@@ -48,6 +48,13 @@ def canonical(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
 
+def malformed_rating_digest(value):
+    """Private evidence of exact JSON value and type, including non-finite numbers."""
+    evidence = json.dumps([type(value).__name__, value], ensure_ascii=False,
+                          sort_keys=True, separators=(",", ":"), allow_nan=True)
+    return hashlib.sha256(evidence.encode("utf-8")).hexdigest()
+
+
 def inspect_files(directory):
     """Report unresolved identity/label conflicts; inspect no external source."""
     issues, source_hashes = [], {}
@@ -73,7 +80,7 @@ def inspect_files(directory):
                 value = row.get("p")
                 if value is not None and value != "" and puan_sayi(value) is None:
                     rated["invalid"] += 1
-                    add("invalid_rating", **ref)
+                    add("invalid_rating", **ref, rating_value_sha256=malformed_rating_digest(value))
                 elif row.get("u") or value is None or value == "":
                     rated["unknown"] += 1
                 else:

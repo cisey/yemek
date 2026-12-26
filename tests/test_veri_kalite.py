@@ -1,5 +1,6 @@
 import copy
 import json
+import runpy
 import tempfile
 import unittest
 from unittest import mock
@@ -7,7 +8,7 @@ from types import SimpleNamespace
 from pathlib import Path
 
 from veri_kalite import puan_sayi, kayit_puani, puanli_kayit, inspect_files, baseline_key
-from ortak import il_rehber_coz, illeri_oku
+from ortak import il_rehber_coz, illeri_oku, temiz_satirlari_yukle
 from rehber_uret import rehber_html_uret, populer_html_uret, populer_ilce_uygun_mu
 from site_derle import arama_parcalarini_dogrula, _betik_calistir
 
@@ -61,6 +62,21 @@ class RatingTests(unittest.TestCase):
         self.assertNotIn('7,5',html)
         self.assertNotIn('SYNTH-bad',html.split('const V=',1)[0])
 
+    def test_general_rating_pool_and_actual_dna_median_include_real_zero(self):
+        rows=[make_row("zero-"+str(i),"0") for i in range(10)]+[make_row("five-"+str(i),"5") for i in range(10)]
+        rows += [make_row("unknown","0",u=1),make_row("bad","7,5")]
+        data=[("X","Synthetic Province",{"O":O,"I":rows})]
+        with mock.patch("ortak.illeri_oku",return_value=iter(data)):
+            pool,_,_,_=temiz_satirlari_yukle()
+        self.assertEqual(len(pool),20);self.assertEqual(sum(r["p"]==0 for r in pool),10)
+        # Run the actual DNA generator with synthetic rows and no output writes.
+        with mock.patch("ortak.illeri_oku",return_value=iter(data)), mock.patch("ortak.guvenli_yaz") as write, mock.patch("ortak.gtag_oku",return_value=""), mock.patch("builtins.print"):
+            result=runpy.run_path(str(ROOT/"dna_uret.py"))
+        self.assertEqual(result["trp"],2.5)
+        self.assertEqual(result["iller"][0]["p"],2.5)
+        self.assertEqual(result["iller"][0]["n"],20)
+        write.assert_called_once()
+
     def test_popular_invalid_not_ranked(self):
         rows=[make_row(str(i),'4,5') for i in range(8)] + [make_row('bad','7,5'),make_row('nonfinite','NaN'),make_row('zero','0')]
         html=populer_html_uret({'O':O,'I':rows},'District.html',ad='Synthetic')
@@ -88,6 +104,20 @@ class DistrictTests(unittest.TestCase):
             a.write_text(json.dumps(base),encoding='utf-8'); after=inspect_files(root)[0]
             self.assertEqual(summary['issue_counts'],after['issue_counts'])
             self.assertNotEqual(baseline_key(summary),baseline_key(after))
+
+    def test_same_invalid_record_value_or_type_changes_fingerprint(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"A.json"; row=make_row("bad","7,5"); doc=make_doc("A",[row],[("X.html","Merkez",["bad"])])
+            def audit(value):
+                row["p"]=value;p.write_text(json.dumps(doc),encoding="utf-8");return inspect_files(d)
+            before,issues,_=audit("7,5")
+            for value in ["8,0",8.0,"7.5",float("nan"),float("inf")]:
+                after,other,_=audit(value)
+                self.assertEqual(before["issue_counts"],after["issue_counts"])
+                self.assertNotEqual(before["unresolved_sha256"],after["unresolved_sha256"])
+                self.assertNotIn("rating_value",other[0]);self.assertEqual(len(other[0]["rating_value_sha256"]),64)
+                self.assertEqual(after,audit(value)[0])
+            self.assertEqual(issues[0]["kind"],"invalid_rating")
 
     def test_duplicate_pool_and_guide_are_reported_not_merged(self):
         with tempfile.TemporaryDirectory() as d:

@@ -513,14 +513,13 @@ def temiz_satirlari_yukle(il_klasoru=None):
         for x in v.get("I", []):
             if x.get("S") not in C.POPULER_KATEGORILER or x.get("u") or not x.get("l"):
                 continue
-            try:
-                p = float(str(x["p"]).replace(",", "."))
-            except Exception:
+            p = kayit_puani(x)
+            if p is None:
                 continue
             n0 = C._PUA.sub("", x.get("n") or "").strip()
             t = C._PUA.sub("", x.get("t") or "")
             y = x.get("y") or 0
-            if not (0 < p <= 5) or C._zincir_mi(n0) or re.search(r"dinlenme|petrol|avm|otel", C.fold(n0 + " " + t)):
+            if C._zincir_mi(n0) or re.search(r"dinlenme|petrol|avm|otel", C.fold(n0 + " " + t)):
                 continue
             if kara(n0, t):
                 if p >= MIN_P and y >= MIN_Y:

@@ -1,6 +1,7 @@
 """İl sayfası -> il.html (il.html?il=Gaziantep). Repo kökünden: python3 il_uret.py"""
 import re,json,collections,statistics
 from veri_kalite import puan_sayi
+from veri_kalite import kayit_puani
 from ortak import C, DATA_ILCE_LISTESI, HARIC, gtag_oku, guvenli_yaz, illeri_oku, kara, temiz
 KISMI=300
 il_yer=collections.defaultdict(list);il_k=collections.defaultdict(collections.Counter);il_p=collections.defaultdict(list);il_y=collections.defaultdict(list);ad={}
@@ -10,9 +11,8 @@ for il, a, v in illeri_oku():
         if x.get('u') or x.get('S') not in C.POPULER_KATEGORIES if False else (x.get('u') or x.get('S') not in C.POPULER_KATEGORILER):continue
         n0=C._PUA.sub('',x['n']).strip();t=C._PUA.sub('',x.get('t') or '')
         if C._zincir_mi(n0) or kara(n0,t) or HARIC.search(C.fold(n0)):continue
-        try:p=float(str(x['p']).replace(',','.'))
-        except:continue
-        if not(0<p<=5):continue
+        p=kayit_puani(x)
+        if p is None:continue
         il_yer[il].append(dict(ad=temiz(n0),p=p,y=x.get('y') or 0,S=x['S'],c=(x.get('c') or '').strip(),l=x.get('l') or '',tg=t));il_k[il][x['S']]+=1;il_p[il].append(p);il_y[il].append(x.get('y') or 0)
 tum=collections.Counter()
 for c in il_k.values():tum.update(c)

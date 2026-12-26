@@ -24,7 +24,7 @@ rows, ilmax, ad, elenen = temiz_satirlari_yukle()
 TR=max(ilmax.values());Cm=sum(r['p'] for r in rows)/len(rows)
 for r in rows:
     r['G']=(r['y']*r['p']+250*Cm)/(r['y']+250)
-    rel=lambda m:min(1,math.log(r['y']+1)/math.log(m+1))
+    rel=lambda m:min(1,math.log(r['y']+1)/math.log(m+1)) if m>0 else 0
     r['sk']=(0.6*rel(ilmax[r['il']])+0.4*rel(TR))*(r['G']-3.5)
 ok=sorted([r for r in rows if MIN_P<=r['p']<=5 and r['y']>=MIN_Y],key=lambda r:-r['sk'])
 out=[];ic=collections.Counter();kc=collections.Counter();br=set()
@@ -41,7 +41,8 @@ for il in sorted(ilmax,key=lambda a:ad[a].replace('İ','I').lower()):
     for (mp,my,ek) in ((MIN_P,MIN_Y,''),(MIN_P,YEDEK_Y,' · 80+ yorum'),(4.0,30,' · az yorumlu')):
         c=[r for r in L if r['p']>=mp and r['y']>=my]
         if c:break
-    else:c=L;ek=' · az yorumlu'
+    else:c=[r for r in L if r['p']>0];ek=' · az yorumlu'
+    if not c:continue
     z=o(max(c,key=lambda r:r['sk']),'{:,} yerden #1'.format(n).replace(',','.')+ek);z['plaka']=PLAKA.get(C.fold(ad[il]),'');zirve.append(z)
 veri=json.dumps(dict(secki=secki,zirve=zirve),ensure_ascii=False,separators=(',',':'))
 gt=gtag_oku()
