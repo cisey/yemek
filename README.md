@@ -10,6 +10,8 @@ Bu depo, [Local Radar](https://github.com/cisey/local-radar) projesinin canlı �
 
 Hedef yayın kaynağı **yalnız GitHub Actions**. İl ve ilçe rehberleri ile arama dizinleri yayın iş akışında oluşturulur; main kökü doğrudan yayınlanmamalıdır. [Yayın geçişi ve veri kalite kontrolü](YAYIN-KALITE.md) bakımcı onayı gerektirir.
 
+**Kapsam:** 81 il · 601 ilçe · 682 rehber · 297 Neler Yenir? sayfası · 20 önbellekli güzergâh.
+
 ## ✨ Özellikler ve Keşif Sayfaları
 
 - 📱 **Telefon öncelikli tasarım & Koyu/Açık tema:** Hızlı açılan arayüz, katlanır filtre çekmecesi ve tarayıcıda hatırlanan `☀️ Açık` / `🌙 Koyu` tema geçişi
@@ -44,7 +46,7 @@ Bu depo **tek doğruluk kaynağı (Single Source of Truth)** olarak yapılandır
 
 1. **Tarama ve JSON Güncelleme ([cisey/local-radar](https://github.com/cisey/local-radar)):** Python tarama motoru ilçeleri tarar; `gece_tarama.py` yalnızca ilgili ilin `data/iller/<Il>.json` (Şema v2) ve `data/ilce_listesi.json` dosyalarını artımlı olarak güncelleyip tek commit'te bu depoya gönderir.
 2. **Yapılandırılmış Veri Katmanı (`data/`):**
-   - `data/iller/<Il>.json`: 81 ilin tekil mekan havuzu (Google Place ID ile benzersiz) + il ve 601 ilçe rehberinin tüm meta verileri ve mekan kimlik listeleri.
+   - `data/iller/<Il>.json`: 81 ilin tekil mekan havuzu (il içindeki kaynak kimlikleri; iller arası üyelik uyuşmazlıkları incelemededir) + il ve 601 ilçe rehberinin tüm meta verileri ve mekan kimlik listeleri.
    - `data/ilce_listesi.json`: 682 rehberin özet, merkez ve sınır kutusu dizini.
    - `data/yol_cache/`: 20 şehirlerarası güzergâhın çevrimdışı OSRM rota geometrileri.
    - `ortak.py`: Tüm üretim betikleri için ortak JSON okuma, metin normalizasyonu, zincir/alkol/yemek-dışı filtreleme ve atomik dosya yazma katmanı.

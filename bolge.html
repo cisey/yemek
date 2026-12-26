@@ -590,7 +590,7 @@ function listeyiYukle(meta) {
   meta.forEach(row=>{
     const f=row.f,il=ilSozlugu.get(normalize(row.il)), label=row.t?'':(ilceAdlari[il]?.get(normalize(row.ilce))||row.ilce);
     const key=il+'|'+normalize(label);
-    if(!il||!f||!/^[-a-z0-9]+\.html$/i.test(f)||(!row.t&&!label)||seen.has(key))throw new Error('Rehber kimliği geçersiz veya tekrarlı');
+    if(!il||!f||!/^[-_a-z0-9]+\.html$/i.test(f)||(!row.t&&!label)||seen.has(key))throw new Error('Rehber kimliği geçersiz veya tekrarlı');
     seen.add(key);
     const r={il,label,dosya:f,tum:!!row.t};
     const v=ilDosyalari[il]||(ilDosyalari[il]={tum:null,ilceler:[]});

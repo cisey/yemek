@@ -35,6 +35,11 @@ jobs:
       - name: Tum siteyi data/iller/*.json kaynagindan derle ve dogrula
         run: python3 site_derle.py --cikti _site
 
+      - name: Tarayici regresyon testleri icin Chromium
+        run: |
+          python3 -m pip install playwright==1.64.0
+          python3 -m playwright install --with-deps chromium
+
       - name: Testleri calistir
         run: python3 -m unittest discover -s tests -v
 

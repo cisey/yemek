@@ -455,6 +455,7 @@ async function konumaGoreYukle(lat, lon, manuelIl, opts){
   $('haritaPill').href = 'harita.html';
   const nesil=++yuklemeNesli;
   yukleniyor=true;aktifMekanlar=[];
+  $('haritaKutu').style.display='none';$('listeKutu').style.display='';
   $('yuklemeUyarisi').style.display='none';
   $('konumKart').style.display = 'none';
   $('degistirBtn').style.display = '';
