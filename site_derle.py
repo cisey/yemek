@@ -49,6 +49,7 @@ BAGIMLI_BETIKLER = [
 
 # Kök klasörden `_site/` içine kopyalanacak herkese açık dosyalar
 YAYIN_KOK_DOSYALAR = [
+    "atlas-family.css",
     "index.html",
     "mekanlar.html",
     "harita.html",
