@@ -156,8 +156,10 @@ def _eslestir(d):
 for _d in D:_eslestir(_d)
 try:GMD=json.load(open('gurman.json',encoding='utf-8'))
 except Exception:GMD={}
+from gurman_kalite import key as gurman_key, publication_rows
+GMD = publication_rows(GMD, {gurman_key(d["il"]) for d in D})
 for _d in D:
-    _g=[list(r) for r in GMD.get(re.sub(r'[^a-z0-9]','',C.fold(_d['il'])),[])]
+    _g=GMD.get(gurman_key(_d["il"]),[])
     for row in _g:
         if len(row)>6:row[6]=puan_sayi(row[6])
     _d['gm']=sorted(_g,key=lambda r:(-(1 if len(r)>5 else 0),-(r[6] if len(r)>6 and r[6] is not None else -1)))
@@ -167,6 +169,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;
 var param=new URLSearchParams(location.search),q=param.get("il")||"",cur=D.find(function(x){
  return x.il.toLocaleLowerCase("tr")===q.toLocaleLowerCase("tr")||x.f.toLowerCase()===q.toLowerCase()
 });
+if(cur&&q!==cur.il){param.set("il",cur.il);try{history.replaceState(history.state,"",location.pathname+"?"+param.toString()+location.hash)}catch(e){}}
 var s=$("ilsec");s.innerHTML='<option value="">İl seç…</option>'+D.map(function(x){return'<option value="'+esc(x.il)+'"'+(cur&&cur.il==x.il?" selected":"")+'>'+esc(x.il)+'</option>'}).join("");
 s.onchange=function(){if(s.value)location.href="il.html?il="+encodeURIComponent(s.value)};
 $("say").textContent="";["sf","df"].forEach(function(i){var e=$(i);if(e)e.style.display="none"});
@@ -259,7 +262,7 @@ A.forEach(function(k){var L=O[k[0]];
  if(!L||!L.length){h+='<a class="ac2" href="'+k[4]+'"><span class="e">'+k[1]+'</span><span class="t"><b>'+k[2]+'</b><small>'+k[3]+'</small></span><span class="ch">›</span></a>';return}
  var onizleme=(k[0]==="imza"||k[0]==="gizli")?'<span class="secim-onizleme">'+esc(L[0][0])+'</span>':"";
  h+='<details class="ac2"><summary><span class="e">'+k[1]+'</span><span class="t"><b>'+k[2]+'</b><small>'+k[3]+'</small>'+onizleme+'</span><span class="ch">›</span></summary><div class="ic">'+L.map(function(r){return'<a class="ys" target="_blank" rel="noopener" href="'+esc(r[2])+'"><div><b>'+esc(r[0])+'</b><small>'+esc(r[1])+'</small></div></a>'}).join("")+'<a class="tm" href="'+k[4]+'">Tümünü gör →</a></div></details>'});
-if(cur.gm&&cur.gm.length){h+='<details class="ac2"><summary><span class="e">🎖️</span><span class="t"><b>Vedat Milor Tavsiyeleri</b><small>'+cur.gm.length+' mekan · Vedat Milor listesi</small></span><span class="ch">›</span></summary><div class="ic">'+cur.gm.map(function(g){var u=g[5]?'https://www.google.com/maps?cid='+g[5]:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(g[0]+' '+g[1]+' '+cur.il);return'<div class="cgr"><a class="cgv" style="margin:0" target="_blank" rel="noopener" href="'+u+'"><b>'+esc(g[0])+'</b><small>'+esc(g[1])+(g[6]!=null?' · ★ '+String(g[6]).replace('.',',')+' · '+g[7]+' yorum':'')+'</small></a> <a class="cgk" style="display:inline" target="_blank" rel="noopener" href="'+g[2]+'">Vedat Milor ›</a></div>'}).join("")+'<div class="cgk">Mekan listesi: Vedat Milor (<a href="https://www.gurmanatlas.com" target="_blank" rel="noopener">gurmanatlas.com</a>). Puan ve yorum sayısı Google Haritalar verisidir.</div></div></details>'}
+if(cur.gm&&cur.gm.length){h+='<details class="ac2"><summary><span class="e">🎖️</span><span class="t"><b>Vedat Milor Tavsiyeleri</b><small>'+cur.gm.length+' mekan · Vedat Milor listesi</small></span><span class="ch">›</span></summary><div class="ic">'+cur.gm.map(function(g){var u=g[5]?'https://www.google.com/maps?cid='+g[5]:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(g[0]+' '+g[1]+' '+cur.il);var inceleme=g[8], metin='<b>'+esc(g[0])+'</b><small>'+esc(g[1])+(inceleme==='inceleme'?' · Eşleşme incelemede':inceleme==='kaynak'?' · Kaynak bağlantısı':g[6]!=null?' · ★ '+String(g[6]).replace('.',',')+' · '+g[7]+' yorum':'')+'</small>';return'<div class="cgr">'+(inceleme?'<span class="cgv" style="margin:0">'+metin+'</span>':'<a class="cgv" style="margin:0" target="_blank" rel="noopener" href="'+u+'">'+metin+'</a>')+' <a class="cgk" style="display:inline" target="_blank" rel="noopener" href="'+g[2]+'">Vedat Milor ›</a></div>'}).join("")+'<div class="cgk">Mekan listesi: Vedat Milor (<a href="https://www.gurmanatlas.com" target="_blank" rel="noopener">gurmanatlas.com</a>). Puan ve yorum sayısı Google Haritalar verisidir.</div></div></details>'}
 if(cur.cg&&cur.cg.length){var G=__CGG__,W=cur.cg.filter(function(r){return r[4]&&r[4].length}),nm=W.length;
  var rw=function(r){var v=r[4]&&r[4].length?'<details class="cgn"><summary>Nerede yenir?</summary>'+r[4].map(function(x){return'<a class="cgv" target="_blank" rel="noopener" href="https://www.google.com/maps?cid='+x[1]+'">'+esc(x[0])+'<small>★ '+String(x[2]).replace('.',',')+' · '+x[3]+' yorum</small></a>'}).join("")+'</details>':"";return'<div class="cgr"><b>'+esc(r[1])+'</b><small>'+esc(r[2])+(r[3]?' · '+r[3]:'')+'</small>'+v+'</div>'};
  var lst=function(L){var by={};L.forEach(function(r){(by[r[0]]=by[r[0]]||[]).push(r)});return G.map(function(g,i){var X=by[i];if(!X)return"";return'<div class="cgh">'+esc(g)+' ('+X.length+')</div>'+X.map(rw).join("")}).join("")};

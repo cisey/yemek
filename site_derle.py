@@ -51,6 +51,8 @@ BAGIMLI_BETIKLER = [
 # Kök klasörden `_site/` içine kopyalanacak herkese açık dosyalar
 YAYIN_KOK_DOSYALAR = [
     "atlas-family.css",
+    "atlas-ilce.js",
+    "rehber_kimlik.json",
     "index.html",
     "mekanlar.html",
     "harita.html",
@@ -182,6 +184,11 @@ def site_dogrula(hedef_kok):
     populer_hedefler = [ad.replace("-Tum-Ilceler.html", ".html") for ad in populer_liste]
     if set(rehberler_liste) != set(rehber_dosyalar) or set(populer_hedefler) != set(populer_dosyalar):
         raise RuntimeError("Rehber veya Neler Yenir dizinindeki dosya adları yayın paketiyle eşleşmiyor.")
+    kimlik = _json_oku(kok / "rehber_kimlik.json")
+    if len(kimlik) != len(rehber_dosyalar) or {r["f"] for r in kimlik} != set(rehber_dosyalar):
+        raise RuntimeError("Rehber kimlik dizini yayın paketiyle eşleşmiyor")
+    if len({(r["il"], r["ilce"]) for r in kimlik}) != len(kimlik):
+        raise RuntimeError("Rehber kimliklerinde tekrar var")
     arama_parcalarini_dogrula(kok)
     indeks = _json_oku(kok / "rehber_indeks.json")
     kayip = {satir["f"] for satir in indeks} - set(rehber_dosyalar)
@@ -317,6 +324,9 @@ def site_derle(cikti_klasoru=None, is_parcacigi=4):
         populer_uret_aktif=True,
         indeks_guncelle=True,
     )
+    metadata = _json_oku(Path(REPO_KOK) / "data" / "ilce_listesi.json")["rehberler"]
+    identities = [{key: row[key] for key in ("f", "il", "ilce", "t")} for row in metadata]
+    (Path(REPO_KOK) / "rehber_kimlik.json").write_text(json.dumps(identities, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"   -> {r_say} rehber HTML, {il_p + ilce_p} populer HTML hazir ({time.time() - t_bas:.1f} sn)")
 
     print("=== [2/5] Turkiye geneli kesif sayfalari paralel uretiliyor ===")

@@ -39,3 +39,6 @@ alkol_osm.py
 alkol_rapor.csv
 mahalle_esle.py
 mahalle_rapor.txt
+
+/rehber_kimlik.json
+/gurman_eslesmeyen.txt

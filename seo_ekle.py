@@ -96,11 +96,7 @@ for fn in sorted(glob.glob('populer/*.html')):
     h=open(fn,encoding='utf-8',errors='ignore').read();m=re.search(r'<title>([^<]*)</title>',h)
     ad=html.unescape(m.group(1)).split('·')[0].strip() if m else os.path.basename(fn)[:-5]
     if uygula(fn,BASE+fn,'%s için en popüler yerler ve yenilecek lezzetler: Google puanı ve yorum sayısına göre sıralı Lezzet Atlası listesi.'%ad):urls.append(BASE+fn);p+=1
-# il sayfalari
-ils=re.search(r'const IL_SAYFA = \[(.*?)\]',open('index.html',encoding='utf-8').read(),re.S)
-if ils:
-    from urllib.parse import quote
-    for il in re.findall(r'"([^"]+)"',ils.group(1)):urls.append(BASE+'il.html?il='+quote(il))
+# İl seçim sayfasının bütün sorguları il.html kanoniğini paylaşır.
 # --- Rehber filtrelerini katlanir yap (tekrar calistirilabilir) ---
 FA='  <input id="mq" type="hidden">\n  <div class="frow">'
 FA2='  <input id="mq" type="hidden">\n  <details class="fdr" id="fdr"><summary>⚙️ Filtrele · Sırala</summary>\n  <div class="frow">'

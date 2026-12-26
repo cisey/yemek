@@ -1,0 +1,161 @@
+"""Offline Chromium acceptance against the actual generated publication package."""
+import functools
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+import re
+import threading
+import unittest
+from urllib.parse import urlsplit, parse_qs
+from xml.etree import ElementTree
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / "_site"
+
+class SilentHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+class BrowserAudit(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if not SITE.is_dir():
+            raise RuntimeError("Build _site before browser acceptance")
+        cls.http = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(SilentHandler, directory=str(SITE)))
+        threading.Thread(target=cls.http.serve_forever, daemon=True).start()
+        cls.base = f"http://127.0.0.1:{cls.http.server_port}/"
+        cls.pw = sync_playwright().start()
+        kw = {"headless": True, "args": ["--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1"]}
+        if os.environ.get("YEMEK_CHROMIUM"):
+            kw["executable_path"] = os.environ["YEMEK_CHROMIUM"]
+        cls.browser = cls.pw.chromium.launch(**kw)
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.pw.stop()
+        cls.http.shutdown()
+        cls.http.server_close()
+    def setUp(self):
+        self.ctx = self.browser.new_context(service_workers="block", viewport={"width":390,"height":844})
+        self.page = self.ctx.new_page()
+        self.errors = []
+        self.page.on("pageerror", lambda exc:self.errors.append(type(exc).__name__))
+        self.page.on("dialog",lambda d:d.accept())
+        self.fail_saricam = False
+        self.saricam_attempts = 0
+        def route(r):
+            u=r.request.url
+            if not u.startswith(self.base):
+                r.abort()
+            elif self.fail_saricam and urlsplit(u).path.endswith("/rehberler/Saricam.html"):
+                self.saricam_attempts += 1
+                if self.saricam_attempts==1:
+                    r.fulfill(status=503,body="synthetic failure")
+                else:
+                    r.continue_()
+            else:r.continue_()
+        self.ctx.route("**/*", route)
+        self.page.add_init_script("""window.gpsCalls=0;window.gpsPending=[];
+            Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(a,b,o){window.gpsCalls++;window.gpsPending.push([a,b,o]);}}});
+            try{localStorage.setItem('gezi_durum',JSON.stringify({synthetic_fixture:'fav'}))}catch(e){}
+        """)
+    def tearDown(self):
+        self.ctx.close()
+    def go(self, path):
+        self.page.goto(self.base+path, wait_until="domcontentloaded")
+    def test_filter_gps_favorites_map_fallback(self):
+        self.go("rehberler/Adana-Tum-Ilceler.html")
+        p=self.page
+        p.wait_for_function("typeof draw==='function' && document.querySelector('#list a.nm-link')")
+        p.locator("#tabs button").filter(has_text="Döner & Kebap").first.click()
+        p.locator("#q").fill("kebap")
+        p.wait_for_timeout(350)
+        # Every visible card belongs to the selected category and the count matches.
+        self.assertTrue(p.evaluate("""()=>{const expected=I.filter(ok).filter(kategoriUygun);const links=new Set(expected.map(x=>x.l));return expected.length>0&&+yerSayisi.textContent===expected.length&&[...list.querySelectorAll('a.nm-link')].every(e=>links.has(e.getAttribute('href')))}"""))
+        p.locator("#q").fill("sentetik-eslesmeyen-123")
+        p.wait_for_timeout(350)
+        self.assertEqual(p.locator("#yerSayisi").inner_text(),"0")
+        self.assertIn("Döner & Kebap",p.locator('#tabs [aria-selected="true"]').inner_text())
+        p.locator("#q").fill("")
+        p.wait_for_timeout(350)
+        if p.locator("#fdr").count():p.locator("#fdr").evaluate("(e)=>e.open=true")
+        p.locator("#sirala").select_option("yakin")
+        p.evaluate("draw();draw()")
+        self.assertEqual(p.evaluate("gpsCalls"),1)
+        p.evaluate("gpsPending[0][1]({code:3})")
+        self.assertEqual(p.locator("#sirala").input_value(),"skor")
+        self.assertTrue(p.locator("#konumDurum").is_visible())
+        p.locator("#sirala").select_option("yakin")
+        self.assertEqual(p.evaluate("gpsCalls"),2)
+        p.evaluate("gpsPending[1][0]({coords:{latitude:37,longitude:35.32}})")
+        self.assertEqual(p.locator("#sirala").input_value(),"yakin")
+        p.locator("#tabs button").filter(has_text="Harita").click()
+        self.assertTrue(p.locator("#haritaDurum").is_visible())
+        self.assertGreater(p.locator("#list a.nm-link").count(),0)
+        p.evaluate("()=>{Storage.prototype.removeItem=function(){throw new DOMException('blocked','SecurityError')}}")
+        p.evaluate("tumVerileriTemizle()")
+        self.assertEqual(p.locator("#q").input_value(),"")
+        self.assertEqual(p.evaluate("JSON.parse(localStorage.getItem('gezi_durum')).synthetic_fixture"),"fav")
+        self.assertEqual(self.errors,[])
+    def test_nearby_retry_and_return(self):
+        self.fail_saricam=True
+        self.go("yakinimda.html?il=Adana")
+        p=self.page
+        p.wait_for_function("typeof yukleniyor!=='undefined'&&!yukleniyor&&yuklemeHatasi>0",timeout=60000)
+        self.assertTrue(p.locator("#yuklemeUyarisi").is_visible())
+        partial=p.evaluate("aktifMekanlar.length")
+        p.locator("#yuklemeTekrar").click()
+        p.wait_for_function("!yukleniyor&&yuklemeHatasi===0",timeout=60000)
+        self.assertGreater(p.evaluate("aktifMekanlar.length"),partial)
+        self.assertEqual(self.saricam_attempts,2)
+        self.assertFalse(p.locator("#yuklemeUyarisi").is_visible())
+        self.assertEqual(p.locator("#haritaPill").get_attribute("href"),"harita.html")
+        p.locator("#haritaPill").click()
+        p.wait_for_url("**/harita.html")
+        self.assertEqual(urlsplit(p.url).query,"")
+        self.assertEqual(self.errors,[])
+    def test_maps_use_metadata(self):
+        for page in ["harita.html","bolge.html"]:
+            with self.subTest(page=page):
+                self.go(page)
+                p=self.page
+                p.wait_for_function("typeof ilceDosya!=='undefined'&&Object.keys(ilceDosya).length===601")
+                self.assertEqual(p.evaluate("Object.values(ilceDosya).filter(f=>f==='Sarkikaraagac.html').length"),1)
+                self.assertTrue(p.evaluate("""()=>{const keys=new Set(yollar.map(y=>y.il+"|"+AtlasIlce.normalize(y.ilce)));return Object.keys(ilceDosya).every(k=>keys.has(k))}"""))
+                self.assertTrue(p.evaluate("""()=>{const y=yollar.find(y=>AtlasIlce.normalize(y.ilce)==='sarkikaraagac'&&AtlasIlce.normalize(y.il)==='isparta');if(!y)return false;sec(y.il,y.ilce,y.el);return !!document.querySelector('a[href$="Sarkikaraagac.html"]')}"""))
+                self.assertEqual(self.errors,[])
+    def test_canonical_and_responsive(self):
+        self.go("il.html?il=Hakkari")
+        p=self.page
+        p.wait_for_function("document.querySelector('#ilsec').value!==''")
+        self.assertEqual(parse_qs(urlsplit(p.url).query)["il"][0],"Hakkâri")
+        for width in [320,390,1366]:
+            p.set_viewport_size({"width":width,"height":844})
+            self.go("index.html")
+            self.assertTrue(p.evaluate("document.documentElement.scrollWidth <= innerWidth+1"))
+        self.assertEqual(self.errors,[])
+
+class PackageAudit(unittest.TestCase):
+    def test_identity_canonical_and_source_links(self):
+        from gurman_kalite import publication_rows, key
+        raw=json.loads((ROOT/"gurman.json").read_text(encoding="utf8"))
+        meta=json.loads((SITE/"rehber_kimlik.json").read_text(encoding="utf8"))
+        allowed={key(r["il"]) for r in meta}
+        groups=publication_rows(raw,allowed)
+        rows=[r for group in groups.values() for r in group]
+        self.assertEqual(len(rows),178)
+        self.assertEqual(sum(len(r)>8 and r[8]=="kaynak" for r in rows),5)
+        self.assertEqual(sum(len(r)>8 and r[8]=="inceleme" for r in rows),2)
+        self.assertTrue(all(not r[5] and r[6] is None for r in rows if len(r)>8))
+        self.assertEqual(len({r[5] for r in rows if r[5]}),sum(bool(r[5]) for r in rows))
+        self.assertEqual(len(meta),682)
+        self.assertEqual(len(allowed),81)
+        self.assertEqual(sum(not r["t"] for r in meta),601)
+        urls=[x.text for x in ElementTree.parse(SITE/"sitemap.xml").findall(".//{*}loc")]
+        self.assertTrue(all("il.html?il=" not in x for x in urls))
+        self.assertEqual(sum(x.endswith("/il.html") for x in urls),1)
+        self.assertEqual(len(json.loads((SITE/"populer.json").read_text(encoding="utf8"))),297)
+        self.assertEqual(len(list((ROOT/"data/yol_cache").glob("*.json"))),20)
+        self.assertIn("81 il · 601 ilçe · 682 rehber · 297 Neler Yenir? sayfası · 20 önbellekli güzergâh", (ROOT/"README.md").read_text(encoding="utf8"))

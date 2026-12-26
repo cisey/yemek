@@ -125,6 +125,8 @@ html:not([data-tema="light"]) #map .leaflet-tile-pane{filter:grayscale(85%) inve
       <div class="uyari-btn" id="uyariBtn"></div>
     </div>
 
+    <div class="uyari" id="yuklemeUyarisi" role="status" style="display:none"><span id="yuklemeMesaj"></span> <button type="button" id="yuklemeTekrar">Yeniden dene</button></div>
+    <div class="uyari bilgi" id="haritaHatasi" role="status" style="display:none">Harita yüklenemedi. Listeyi kullanabilir veya haritayı tekrar deneyebilirsin.</div>
     <div class="rehber-serit" id="rehberSerit"></div>
 
     <div class="gorunum-bar">
@@ -236,8 +238,8 @@ function ga(ad, p){ try { gtag('event', ad, p || {}); } catch(e) {} }
 let INDEKS = null;           // rehber_indeks.json (varsa)
 let tumDosyalar = [];
 let ilDosyaHaritasi = {};
-let yukluCache = {};
-let yuklemeHatasi = 0;
+const yukluCache = new Map();
+let yuklemeNesli=0,yukleniyor=false,yuklemeHatasi=0;
 let aktifKonum = null;
 let aktifYerAdi = '';
 let aktifMekanlar = [];
@@ -286,17 +288,23 @@ function rehberListesiniHazirla(dosyalar){
 }
 
 async function rehberOku(dosya){
-  if (!yukluCache[dosya]) {
-    yukluCache[dosya] = fetch(yolu(dosya)).then(r => {
-      if (!r.ok) throw new Error('okunamadı');
+  if(!yukluCache.has(dosya)){
+    const istek=fetch(yolu(dosya)).then(r=>{
+      if(!r.ok)throw new Error('okunamadı');
       return r.text();
-    }).then(t => {
-      const i = t.indexOf('const V='), j = t.indexOf(',O=V.O', i);
-      if (i < 0 || j < 0) return [];
-      return (JSON.parse(t.slice(i + 8, j)).I || []).filter(x => x.e != null && x.b != null && !x.u);
-    }).catch(() => { yuklemeHatasi++; return []; });
+    }).then(t=>{
+      const i=t.indexOf('const V='),j=t.indexOf(',O=V.O',i);
+      if(i<0||j<0)throw new Error('rehber biçimi geçersiz');
+      const rows=JSON.parse(t.slice(i+8,j)).I;
+      if(!Array.isArray(rows))throw new Error('rehber listesi geçersiz');
+      return rows.filter(x=>Number.isFinite(x.e)&&Number.isFinite(x.b)&&!x.u);
+    }).catch(e=>{
+      if(yukluCache.get(dosya)===istek)yukluCache.delete(dosya);
+      throw e;
+    });
+    yukluCache.set(dosya,istek);
   }
-  return yukluCache[dosya];
+  return yukluCache.get(dosya);
 }
 
 function placeId(link){
@@ -444,7 +452,11 @@ async function konumaGoreYukle(lat, lon, manuelIl, opts){
   opts = opts || {};
   aktifKonum = { lat, lon };
   if (!opts.koru) kaynakGps = !!opts.gps;
-  $('haritaPill').href = kaynakGps ? 'harita.html?konum=1' : 'harita.html';
+  $('haritaPill').href = 'harita.html';
+  const nesil=++yuklemeNesli;
+  yukleniyor=true;aktifMekanlar=[];
+  $('haritaKutu').style.display='none';$('listeKutu').style.display='';
+  $('yuklemeUyarisi').style.display='none';
   $('konumKart').style.display = 'none';
   $('degistirBtn').style.display = '';
   $('sonucAlani').style.display = '';
@@ -468,12 +480,17 @@ async function konumaGoreYukle(lat, lon, manuelIl, opts){
   ).join('');
 
   if (!dosyalar.length) {
+    yukleniyor=false;
     $('durum').textContent = hedefIl + ' için henüz taranmış rehber bulunamadı.';
     $('listeKutu').innerHTML = '<div class="liste-kutu"><p class="bos">Bu bölgede henüz taranmış mekan yok. Türkiye haritasından başka bir il seçebilirsin.</p></div>';
     return;
   }
 
-  const parcalar = await Promise.all(dosyalar.map(rehberOku));
+  const sonuclar=await Promise.allSettled(dosyalar.map(rehberOku));
+  if(nesil!==yuklemeNesli)return;
+  yukleniyor=false;
+  const parcalar=sonuclar.filter(x=>x.status==='fulfilled').map(x=>x.value);
+  yuklemeHatasi=sonuclar.length-parcalar.length;
   const tekil = new Map();
   const gizli = new Set();
   parcalar.flat().forEach(x => {
@@ -501,9 +518,10 @@ async function konumaGoreYukle(lat, lon, manuelIl, opts){
   aktifYerAdi = ilceS && fold(ilceS.ad) !== fold(hedefIl) ? `${ilceS.ad}, ${hedefIl}` : hedefIl;
   gosterAdet = 30;
   if (!opts.koru) otoAyar();
-  if (yuklemeHatasi) {
-    $('uyari').style.display = '';
-    $('uyariMetin').innerHTML += ` ⚠️ ${yuklemeHatasi} rehber dosyası yüklenemedi, liste eksik olabilir.`;
+  if(yuklemeHatasi){
+    $('yuklemeUyarisi').style.display='';
+    $('yuklemeMesaj').textContent=`⚠️ ${yuklemeHatasi} rehber dosyası yüklenemedi. Liste eksik olabilir.`;
+    $('yuklemeTekrar').onclick=()=>konumaGoreYukle(lat,lon,manuelIl,{koru:true,minR:yuklenenR});
   }
   ciz();
 }
@@ -522,18 +540,18 @@ function suzulmusMekanlar(){
 }
 
 function ciz(){
-  if (!aktifKonum) return;   // harita modunda nokta seçilmeden çizilecek bir şey yok
+  if (!aktifKonum||yukleniyor) return;   // yüklenen konum dışında eski kartları çizme
   const mp = parseFloat($('minPuan').value) || 0;
   const my = parseInt($('minYorum').value, 10) || 0;
   const q = fold($('ara').value.trim());
   const katBaz = aktifMekanlar.filter(x =>
-    x._d <= aktifCap && puanSayi(x) >= mp && (+x.y || 0) >= my && (!q || fold(x.n + ' ' + x.t + ' ' + x.S).includes(q))
+    x._d <= aktifCap && puanSayi(x) >= mp && (+x.y || 0) >= my && (!q || fold(x.n + ' ' + x.t + ' ' + x.S + ' ' + (x.c||'')).includes(q))
   );
 
   const say = {};
   katBaz.forEach(x => { say[x.S] = (say[x.S] || 0) + 1; });
   const kats = Object.keys(say).sort((a,b) => say[b] - say[a]);
-  if (aktifKat && !say[aktifKat]) aktifKat = '';
+  if (aktifKat && !say[aktifKat]) {say[aktifKat]=0;kats.push(aktifKat);}
   $('katChips').innerHTML = `<button type="button" data-k="" class="${!aktifKat?'on':''}">Hepsi <small>${katBaz.length}</small></button>` +
     kats.map(k => `<button type="button" data-k="${esc(k)}" class="${aktifKat===k?'on':''}">${esc(k)} <small>${say[k]}</small></button>`).join('');
 
@@ -550,11 +568,15 @@ function ciz(){
   const capEtiket = aktifCap >= 9999 ? 'tüm bölge' : (aktifCap < 1 ? (aktifCap*1000)+' m' : aktifCap+' km');
   $('durum').textContent = `📍 ${aktifYerAdi} (${capEtiket}) · ${liste.length} mekan bulundu`;
 
-  if (gorunum === 'harita') {
-    $('listeKutu').style.display = 'none';
-    $('haritaKutu').style.display = 'block';
-    haritaGuncelle(liste.slice(0, 250));
-    return;
+  $('haritaHatasi').style.display='none';
+  if(gorunum==='harita'){
+    $('haritaKutu').style.display='block';
+    if(haritaGuncelle(liste.slice(0,250))){
+      $('listeKutu').style.display='none';
+      $('durum').textContent+=` · Haritada ${Math.min(liste.length,250)}/${liste.length}`;return;
+    }
+    gorunum='liste';$('btnListe').classList.add('on');$('btnHarita').classList.remove('on');
+    $('haritaHatasi').style.display='';
   }
 
   $('haritaKutu').style.display = 'none';
@@ -617,18 +639,19 @@ function neYesem(){
 }
 
 function haritaHazirla(){
-  if (map) return;
-  map = L.map('map').setView([39.0, 35.2], 6);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
-  map.on('click', e => {
-    ga('haritadan_secim');
-    konumaGoreYukle(e.latlng.lat, e.latlng.lng, null);
-  });
+  if(map)return true;
+  if(typeof L==='undefined')return false;
+  try{
+    map=L.map('map',{preferCanvas:true}).setView([39.0,35.2],6);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+    map.on('click',e=>{ga('haritadan_secim');konumaGoreYukle(e.latlng.lat,e.latlng.lng,null)});
+    return true;
+  }catch(e){if(map){try{map.remove()}catch(err){}}map=null;return false}
 }
 
 function haritaGuncelle(liste){
-  haritaHazirla();
-  setTimeout(() => map.invalidateSize(), 60);
+  if(!haritaHazirla())return false;
+  setTimeout(()=>{if(map&&$('haritaKutu').style.display!=='none')map.invalidateSize()},60);
   if (katman) map.removeLayer(katman);
   if (kullaniciPin) map.removeLayer(kullaniciPin);
 
@@ -650,9 +673,11 @@ function haritaGuncelle(liste){
   } else if (aktifKonum) {
     map.setView([aktifKonum.lat, aktifKonum.lon], 13);
   }
+  return true;
 }
 
 function konumIste(){
+  const nesil=++yuklemeNesli;yukleniyor=false;
   $('durum').textContent = '📍 Konumun aranıyor…';
   $('kartMesaj').textContent = 'Tarayıcıdan konum bilgisi alınıyor…';
   if (!navigator.geolocation) {
@@ -661,8 +686,9 @@ function konumIste(){
     return;
   }
   navigator.geolocation.getCurrentPosition(
-    pos => { ga('konum_izni', { sonuc: 'verildi' }); konumaGoreYukle(pos.coords.latitude, pos.coords.longitude, null, { gps: true }); },
+    pos => { if(nesil!==yuklemeNesli)return;ga('konum_izni', { sonuc: 'verildi' }); konumaGoreYukle(pos.coords.latitude, pos.coords.longitude, null, { gps: true }); },
     () => {
+      if(nesil!==yuklemeNesli)return;
       ga('konum_izni', { sonuc: 'reddedildi' });
       $('konumKart').style.display = '';
       $('durum').textContent = 'Konum izni alınamadı.';
@@ -673,6 +699,8 @@ function konumIste(){
 }
 
 function haritaModu(){
+  ++yuklemeNesli;yukleniyor=false;
+  if(typeof L==='undefined'){$('durum').textContent='Harita yüklenemedi. İl seçebilir veya konumunu kullanabilirsin.';$('kartMesaj').textContent='Harita bulunamadı; liste için il veya konum seç.';$('konumKart').style.display='';return;}
   $('konumKart').style.display = 'none';
   $('degistirBtn').style.display = '';
   $('sonucAlani').style.display = '';
@@ -684,8 +712,14 @@ function haritaModu(){
   $('haritaIpucu').style.display = '';
   $('listeKutu').style.display = 'none';
   $('haritaKutu').style.display = 'block';
-  haritaHazirla();
-  setTimeout(() => map.invalidateSize(), 60);
+  if(!haritaHazirla()){
+    $('haritaKutu').style.display='none';$('konumKart').style.display='';$('haritaIpucu').style.display='none';
+    $('durum').textContent='Harita yüklenemedi. İl seçerek listeyi açabilirsin.';
+    gorunum='liste';$('btnListe').classList.add('on');$('btnHarita').classList.remove('on');
+    if(aktifKonum){$('filtreGrup').style.display='';ciz()}
+    return;
+  }
+  setTimeout(()=>{if(map&&$('haritaKutu').style.display!=='none')map.invalidateSize()},60);
 }
 
 function filtreDegisti(){ gosterAdet = 30; $('oneri').style.display = 'none'; ciz(); }
@@ -737,7 +771,11 @@ $('btnHarita').onclick = () => { gorunum = 'harita'; $('btnHarita').classList.ad
 function baslat(){
   const lat = parseFloat(QS.get('lat')), lon = parseFloat(QS.get('lon'));
   const ilQ = QS.get('il'), mod = QS.get('mod');
-  if (isFinite(lat) && isFinite(lon)) { ga('sayfa_modu', { mod: 'koordinat' }); konumaGoreYukle(lat, lon, null); return; }
+  if(Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180){
+    // Geriye dönük bağlantıları aç, ancak koordinatı yeni bağlantılarda tutma.
+    try{const u=new URL(location.href);u.searchParams.delete('lat');u.searchParams.delete('lon');history.replaceState(history.state,'',u)}catch(e){}
+    ga('sayfa_modu',{mod:'koordinat'});konumaGoreYukle(lat,lon,null);return;
+  }
   if (ilQ) {
     const kayit = ILLER.find(([ad]) => fold(ad) === fold(ilQ));
     if (kayit) { ga('sayfa_modu', { mod: 'il' }); konumaGoreYukle(kayit[1], kayit[2], kayit[0]); return; }
@@ -752,9 +790,7 @@ function rehberJsonYukle(){
   return fetch('rehberler.json', { cache: 'no-cache' })
     .then(r => { if (!r.ok) throw new Error(); return r.json(); })
     .then(data => Array.isArray(data) ? data.map(x => typeof x === 'string' ? x : (x.file || x.name))
-      : (data && Array.isArray(data.files) ? data.files : Object.keys(data || {})))
-    .catch(() => fetch('https://api.github.com/repos/cisey/LocalRadar/contents/rehberler')
-      .then(r => r.json()).then(d => d.map(f => f.name)));
+      : (data && Array.isArray(data.files) ? data.files : Object.keys(data || {})));
 }
 Promise.all([
   rehberJsonYukle().catch(() => null),

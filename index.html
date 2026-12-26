@@ -375,7 +375,7 @@ mq.addEventListener('change',()=>{if(choice==='auto')apply()});apply();
 
     function yolu(dosya) { return encodeURI(KLASOR + dosya); }
 
-    const IL_SAYFA = ["Adana", "Adıyaman", "Afyonkarahisar", "Aksaray", "Amasya", "Ankara", "Antalya", "Ardahan", "Artvin", "Aydın", "Ağrı", "Balıkesir", "Bartın", "Batman", "Bayburt", "Bilecik", "Bingöl", "Bitlis", "Bolu", "Burdur", "Bursa", "Denizli", "Diyarbakır", "Düzce", "Edirne", "Elazığ", "Erzincan", "Erzurum", "Eskişehir", "Gaziantep", "Giresun", "Gümüşhane", "Hakkâri","Hakkari", "Hatay", "Isparta", "İstanbul", "İzmir", "Iğdır", "Kahramanmaraş", "Karabük", "Karaman", "Kars", "Kastamonu", "Kayseri", "Kilis", "Kocaeli", "Konya", "Kütahya", "Kırklareli", "Kırıkkale", "Kırşehir", "Malatya", "Manisa", "Mardin", "Mersin", "Muğla", "Muş", "Nevşehir", "Niğde", "Ordu", "Osmaniye", "Rize", "Sakarya", "Samsun", "Siirt", "Sinop", "Sivas", "Tekirdağ", "Tokat", "Trabzon", "Tunceli", "Uşak", "Van", "Yalova", "Yozgat", "Zonguldak", "Çanakkale", "Çankırı", "Çorum", "Şanlıurfa", "Şırnak"]; // il.html olan iller (il_uret.py ile aynı)
+    const IL_SAYFA = ["Adana", "Adıyaman", "Afyonkarahisar", "Aksaray", "Amasya", "Ankara", "Antalya", "Ardahan", "Artvin", "Aydın", "Ağrı", "Balıkesir", "Bartın", "Batman", "Bayburt", "Bilecik", "Bingöl", "Bitlis", "Bolu", "Burdur", "Bursa", "Denizli", "Diyarbakır", "Düzce", "Edirne", "Elazığ", "Erzincan", "Erzurum", "Eskişehir", "Gaziantep", "Giresun", "Gümüşhane", "Hakkâri", "Hatay", "Isparta", "İstanbul", "İzmir", "Iğdır", "Kahramanmaraş", "Karabük", "Karaman", "Kars", "Kastamonu", "Kayseri", "Kilis", "Kocaeli", "Konya", "Kütahya", "Kırklareli", "Kırıkkale", "Kırşehir", "Malatya", "Manisa", "Mardin", "Mersin", "Muğla", "Muş", "Nevşehir", "Niğde", "Ordu", "Osmaniye", "Rize", "Sakarya", "Samsun", "Siirt", "Sinop", "Sivas", "Tekirdağ", "Tokat", "Trabzon", "Tunceli", "Uşak", "Van", "Yalova", "Yozgat", "Zonguldak", "Çanakkale", "Çankırı", "Çorum", "Şanlıurfa", "Şırnak"]; // il.html olan iller (il_uret.py ile aynı)
     function ciz(sorgu) {
       const qn = normalize(sorgu || '');
       container.innerHTML = '';
@@ -424,7 +424,7 @@ mq.addEventListener('change',()=>{if(choice==='auto')apply()});apply();
         ch.className = 'chev'; ch.textContent = '›';
         s.append(ad, ch);
         d.appendChild(s);
-        if (IL_SAYFA.includes(il)) {
+        if (IL_SAYFA.some(ad=>ad===il || (ad==="Hakkâri"&&il==="Hakkari"))) {
           const al = document.createElement('a');
           al.className = 'il il-a';
           al.href = 'il.html?il=' + encodeURIComponent(il);
