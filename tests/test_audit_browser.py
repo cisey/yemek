@@ -78,8 +78,9 @@ class BrowserAudit(unittest.TestCase):
         p.wait_for_timeout(350)
         self.assertEqual(p.locator("#yerSayisi").inner_text(),"0")
         self.assertIn("Döner & Kebap",p.locator('#tabs [aria-selected="true"]').inner_text())
-        p.locator("#q").fill("")
-        p.wait_for_timeout(350)
+        p.locator("#activeFilters button").filter(has_text="Ara: sentetik-eslesmeyen-123").click()
+        self.assertEqual(p.locator("#q").input_value(),"")
+        self.assertIn("Döner & Kebap",p.locator('#tabs [aria-selected="true"]').inner_text())
         if p.locator("#fdr").count():p.locator("#fdr").evaluate("(e)=>e.open=true")
         p.locator("#sirala").select_option("yakin")
         p.evaluate("draw();draw()")
@@ -98,6 +99,17 @@ class BrowserAudit(unittest.TestCase):
         p.evaluate("tumVerileriTemizle()")
         self.assertEqual(p.locator("#q").input_value(),"")
         self.assertEqual(p.evaluate("JSON.parse(localStorage.getItem('gezi_durum')).synthetic_fixture"),"fav")
+        self.assertEqual(self.errors,[])
+    def test_active_search_filter_chips(self):
+        self.go("ara.html?q=kebap&il=Adana")
+        p=self.page
+        p.locator("#activeFilters button").filter(has_text="Ara: kebap").wait_for()
+        p.locator("#activeFilters button").filter(has_text="Ara: kebap").click()
+        self.assertEqual(p.locator("#q").input_value(),"")
+        self.assertNotEqual(p.locator("#il").input_value(),"")
+        p.locator("#activeFilters .atlas-filter-reset").click()
+        self.assertEqual(p.locator("#il").input_value(),"")
+        self.assertFalse(p.locator("#activeFilters").is_visible())
         self.assertEqual(self.errors,[])
     def test_nearby_retry_and_return(self):
         self.fail_saricam=True

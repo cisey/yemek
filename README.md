@@ -76,3 +76,8 @@ Bu depo **tek doğruluk kaynağı (Single Source of Truth)** olarak yapılandır
 Bu rehberlerde gösterilen veriler, herkese açık Google Haritalar verilerinden kişisel ve eğitim amaçlı derlenmiştir. Puanlar, yorum sayıları ve çalışma durumları zamanla değişebilir; gitmeden önce güncel durumu kontrol edin. Google ile herhangi bir bağlantısı yoktur.
 
 Gezginler ve yemek sevenler için ❤️ ile yapıldı.
+
+
+### 29 Aralık 2026 · Seçili filtreler
+
+İlçe rehberleri, ulusal arama ve kart listesindeki seçili filtreler kaldırılabilir etiketlerle gösterilir; mevcut sıfırlama, puan/kategori, konum, kaynak URL ve favori davranışları korunur. Veriler değişmez.
