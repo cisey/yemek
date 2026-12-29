@@ -78,3 +78,10 @@ h2 {font-size:16px;line-height:1.35;font-weight:700;letter-spacing:0;text-transf
   .bolgeler{grid-template-columns:repeat(3,minmax(0,1fr));}
   .bolgeler button{min-width:0;white-space:normal;overflow-wrap:anywhere;padding-inline:6px;}
 }
+
+/* Removable selected-filter summaries across the Atlas search and guide shells. */
+.atlas-active-filters:not([hidden]){display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:4px 0;min-width:0}
+.atlas-active-filters .atlas-filter-chip,.atlas-active-filters .atlas-filter-reset{font:inherit;font-size:12px;min-height:44px;max-width:100%;overflow-wrap:anywhere;border-radius:22px;padding:5px 10px;cursor:pointer}
+.atlas-active-filters .atlas-filter-chip{background:var(--atlas-category-soft);color:var(--atlas-food);border:1px solid var(--atlas-food)}
+.atlas-active-filters .atlas-filter-reset{background:var(--atlas-panel);color:var(--atlas-muted);border:1px solid var(--atlas-line)}
+.atlas-active-filters button:focus-visible{outline:3px solid var(--atlas-accent);outline-offset:2px}

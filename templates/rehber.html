@@ -120,6 +120,7 @@ html[data-hv="6"] #map .leaflet-tile-pane{filter:saturate(.55) brightness(.92)}
   <select id="ic" aria-label="İlçe" style="display:none;"></select>
   <button class="reset" onclick="tumVerileriTemizle()">↺ Sıfırla</button>
   </details>
+  <div id="activeFilters" class="atlas-active-filters" role="group" aria-label="Seçili filtreler" hidden></div>
 </div>
 
 <div class="tabs" id="tabs" role="tablist"></div>
@@ -415,6 +416,20 @@ function WKyenile(){
 const _drawKapsam=draw;
 draw=function(){WKyenile();_drawKapsam();};
 function kategoriUygun(x){return !ana||ana===HARITA||(x.A===ana&&(!alt||x.S===alt))}
+function aktifFiltreleriYaz(){
+  const box=$('activeFilters');box.replaceChildren();
+  const ekle=(label,remove,reset=false)=>{const b=document.createElement('button');b.type='button';b.className=reset?'atlas-filter-reset':'atlas-filter-chip';b.textContent=label+(reset?'':' ×');b.setAttribute('aria-label',reset?'Tüm seçili filtreleri sıfırla':label+' filtresini kaldır');b.onclick=()=>{remove();$('fdr').querySelector('summary').focus({preventScroll:true})};box.append(b)};
+  if(q.value.trim())ekle('Ara: '+q.value.trim(),()=>{clearTimeout(qt);q.value='';draw()});
+  if(ic.value)ekle(ic.selectedOptions[0].textContent,()=>{ic.value='';mahalleListe();draw()});
+  if(mh.value)ekle(mh.selectedOptions[0].textContent,()=>{mh.value='';draw()});
+  if(parseFloat(mp.value)>0)ekle('Puan '+mp.value+'+',()=>{mp.value='';draw()});
+  if(parseInt(my.value,10)>0)ekle('Yorum '+my.value+'+',()=>{my.value='';draw()});
+  if(gs.value)ekle(gs.selectedOptions[0]?.textContent||gs.value,()=>{gs.value='';draw()});
+  if(sirala.value!=='skor')ekle(sirala.selectedOptions[0].textContent,()=>{sirala.value='skor';siralaDegisti()});
+  if(ana&&ana!==HARITA)ekle(alt||ana,()=>{ana='';alt='';draw()});
+  if(box.childElementCount)ekle('Sıfırla',tumVerileriTemizle,true);
+  box.hidden=!box.childElementCount;
+}
 function draw(){
   const haritaDurum=$('haritaDurum');haritaDurum.hidden=true;
   if(ana===HARITA){
@@ -425,6 +440,7 @@ function draw(){
       haritaDurum.hidden=false;
     }
   }else{mapEl.style.display='none';list.style.display='';}
+  aktifFiltreleriYaz();
   const oneri=document.querySelector('.nesec');if(oneri)oneri.style.display='none';
   const f=I.filter(ok),arama=q.value.trim()!=='',sec=f.filter(kategoriUygun);
   yerSayisi.textContent=sec.length;ozetGuncelle();

@@ -54,7 +54,8 @@ footer{border-top:1px solid var(--card-border);padding-block:15px 24px;color:var
 </style><link rel="stylesheet" href="./atlas-family.css">
 </head><body><header><nav class="top" aria-label="Üst menü"><strong>Lezzet Atlası</strong><div class="top-actions"><a class="back-btn" href="./">← Ana sayfaya dön</a><button class="tema-btn" id="temaBtn" type="button" aria-label="Açık temaya geç">☀️ Açık</button></div></nav></header><main><section class="intro"><h1>Türkiye’nin lezzet durakları</h1><p>İl, ilçe ve yemek türüne göre keşfet. Mevcut Türkiye geneli arama seçkisindeki en az 4,0 puanlı ve 50 yorumlu mekânlar.</p></section>
 <form id="filters" role="search"><div class="search"><label for="q">Mekân veya yemek adı</label><input id="q" type="search" placeholder="İsim, şehir veya ilçe ara…" autocomplete="off"></div><div><label for="city">İl</label><select id="city"><option value="">Tüm iller</option></select></div><div><label for="district">İlçe</label><select id="district" disabled><option value="">Önce il seç</option></select></div><div><label for="type">Yemek türü</label><select id="type"><option value="">Tümü</option></select></div></form>
-<div class="extra"><div id="ratingField"><label for="rating">En düşük puan</label><select id="rating"><option value="0">Tüm puanlar</option><option>4.0</option><option>4.5</option><option>4.7</option></select></div><div id="brandField"><label for="brand">Marka / şarj ağı</label><select id="brand"><option value="">Tüm markalar</option></select></div><div><label for="sort">Sıralama</label><select id="sort"><option value="name">İsme göre</option><option value="rating">En yüksek puan</option><option value="reviews">En çok yorum</option></select></div><button id="reset" type="button">Filtreleri temizle</button></div>
+<div class="extra"><div id="ratingField"><label for="rating">En düşük puan</label><select id="rating"><option value="0">Tüm puanlar</option><option>4.0</option><option>4.5</option><option>4.7</option></select></div><div id="brandField"><label for="brand">Marka / şarj ağı</label><select id="brand"><option value="">Tüm markalar</option></select></div><div><label for="sort">Sıralama</label><select id="sort"><option value="name">İsme göre</option><option value="rating">En yüksek puan</option><option value="reviews">En çok yorum</option></select></div><button id="reset" type="button">Sıfırla</button></div>
+<div id="activeFilters" class="atlas-active-filters" role="group" aria-label="Seçili filtreler" hidden></div>
 <div class="summary" id="resultsTop"><strong id="count" role="status" aria-live="polite">Veriler yükleniyor…</strong><span id="range"></span></div><div id="cards" class="cards"></div><div id="empty" hidden>Bu filtrelerle sonuç bulunamadı. Aramanı değiştirebilir veya filtreleri temizleyebilirsin.</div><button id="retry" type="button" hidden>Yeniden dene</button><nav class="pagination" id="pagination" aria-label="Sonuç sayfaları" hidden><button id="prev" type="button">← Önceki</button><span id="page"></span><button id="next" type="button">Sonraki →</button></nav><noscript><p>Filtreleri ve kartları görüntülemek için JavaScript’i etkinleştirin.</p></noscript></main><footer>Puanlar Lezzet Atlası’nın mevcut Google Haritalar veri anlık görüntüsünden alınır.</footer>
 <script>
 'use strict';
@@ -72,7 +73,17 @@ else $('sort').value='reviews';
 async function json(url){const response=await fetch(url);if(!response.ok)throw Error('Veri yüklenemedi');return response.json();}
 function options(id,values,placeholder){const select=$(id);select.replaceChildren(new Option(placeholder,''));[...new Set(values)].filter(Boolean).sort(order.compare).forEach(v=>select.add(new Option(v,v)));}
 function districts(){options('district',rows.filter(r=>r.city===$('city').value).map(r=>r.district),$('city').value?'Tüm ilçeler':'Önce il seç');$('district').disabled=!$('city').value;}
+function renderChips(){
+ const box=$('activeFilters');box.replaceChildren();
+ for(const id of ['q','city','district','type','rating','brand']){
+  const e=$(id);if(!e.value.trim()||(id==='rating'&&e.value==='0'))continue;
+  const label=id==='q'?'Ara: '+e.value.trim():id==='rating'?'Puan '+e.value+'+':e.selectedOptions[0]?.textContent||e.value;
+  const b=document.createElement('button');b.type='button';b.className='atlas-filter-chip';b.textContent=label+' ×';b.setAttribute('aria-label',label+' filtresini kaldır');b.onclick=()=>{e.value=id==='rating'?'0':'';e.dispatchEvent(new Event(id==='q'?'input':'change'));if(!e.disabled)e.focus({preventScroll:true});else $('city').focus()};box.append(b);
+ }
+ box.hidden=!box.childElementCount;
+}
 function render(){
+ renderChips();
  const terms=fold($('q').value).trim().split(/\s+/).filter(Boolean);
  const list=rows.filter(r=>(!$('city').value||r.city===$('city').value)&&(!$('district').value||r.district===$('district').value)&&(!$('type').value||r.type===$('type').value)&&(!$('brand').value||r.brand===$('brand').value)&&r.rating>=Number($('rating').value)&&terms.every(t=>r.search.includes(t)));
  const sort=$('sort').value;
