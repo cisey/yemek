@@ -58,7 +58,7 @@ class SecurityRendering(unittest.TestCase):
             node = next(n for n in tree.body if isinstance(n, ast.Assign) and isinstance(n.value, ast.BinOp)
                         and any(isinstance(t, ast.Name) and t.id == 'JS' for t in n.targets))
             js = node.value.left.value % '[]'
-            start, end = js.index('function safeLink('), js.index('function goster(){')
+            start, end = js.index('function safeLink('), js.index('var param=new URLSearchParams')
             page = browser.new_page()
             page.set_content('<main id="fixture"></main>')
             page.add_script_tag(content="function esc(v) {const e=document.createElement('div');e.textContent=v;return e.innerHTML.replaceAll('\"','&quot;')}" + js[start:end])

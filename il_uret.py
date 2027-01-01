@@ -167,6 +167,10 @@ for _d in D:
 JS='''<script>
 (function(){var D=%s,$=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function safeLink(v,host,prefix){if(typeof v!=="string"||/[\\u0000-\\u0020\\u007f]/.test(v))return "";try{var u=new URL(v);return u.protocol==="https:"&&u.hostname===host&&!u.username&&!u.password&&!u.port&&(u.pathname===prefix||u.pathname.startsWith(prefix+"/"))?u.href:""}catch(e){return ""}}
+function mapLink(v){return safeLink(v,"www.google.com","/maps")}
+function cidLink(v){return /^[0-9]+$/.test(String(v))?"https://www.google.com/maps?cid="+String(v):""}
+function externalCard(cls,u,body){return u?'<a class="'+cls+'" target="_blank" rel="noopener" href="'+esc(u)+'">'+body+'</a>':'<span class="'+cls+'">'+body+'</span>'}
 var param=new URLSearchParams(location.search),q=param.get("il")||"",cur=D.find(function(x){
  return x.il.toLocaleLowerCase("tr")===q.toLocaleLowerCase("tr")||x.f.toLowerCase()===q.toLowerCase()
 });
@@ -240,10 +244,6 @@ ils.onchange=function(){ilceSec("");kaydet(true)};
 var BC={};function sk(r){var p=Number(r[1]),y=+r[2]||0;return r[1]!=null&&Number.isFinite(p)&&p>=0&&p<=5?(y*p+215)/(y+50):-1}
 function birles(n){if(BC[n])return BC[n];var m={},L=[];V.i[n].forEach(function(z){z[2].forEach(function(r){var k=r[4]||r[0];if(!m[k]){m[k]=1;L.push(r)}})});L.sort(function(a,b){return sk(b)-sk(a)});return BC[n]=[n+" · tüm mahalleler",L.length,L]}
 ms.onchange=function(){lim=adim;kaydir.scrollTop=0;goster();kaydet(true)};
-function safeLink(v,host,prefix){if(typeof v!=="string"||/[\\u0000-\\u0020\\u007f]/.test(v))return "";try{var u=new URL(v);return u.protocol==="https:"&&u.hostname===host&&!u.username&&!u.password&&!u.port&&(u.pathname===prefix||u.pathname.startsWith(prefix+"/"))?u.href:""}catch(e){return ""}}
-function mapLink(v){return safeLink(v,"www.google.com","/maps")}
-function cidLink(v){return /^[0-9]+$/.test(String(v))?"https://www.google.com/maps?cid="+String(v):""}
-function externalCard(cls,u,body){return u?'<a class="'+cls+'" target="_blank" rel="noopener" href="'+esc(u)+'">'+body+'</a>':'<span class="'+cls+'">'+body+'</span>'}
 function goster(){if(!ils.value||!V){R.innerHTML="";return}var z=ms.value===""?birles(ils.value):V.i[ils.value][+ms.value],L=z[2].slice(0,lim);
 var GC={};(cur.gm||[]).forEach(function(g){if(g[5])GC[g[5]]=1});R.innerHTML='<div class="mh2">'+esc(z[0])+' · '+z[1]+' yer</div>'+L.map(function(r){return externalCard('ys2',cidLink(r[4]),'<b>'+(GC[r[4]]?'🎖️ ':'')+esc(r[0])+'</b><small>'+esc(V.k[r[3]])+(r[1]!=null?' · ★ '+esc(String(r[1]).replace(".",","))+' · '+esc(tr(r[2]))+' yorum':' · puan yok')+'</small>')}).join("")+(z[2].length>lim?'<button class="dh2" id="dah2">Daha fazla göster ('+(z[2].length-lim)+')</button>':"");
 var d=$("dah2");if(d)d.onclick=function(){

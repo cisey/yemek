@@ -41,7 +41,7 @@ class BrowserAudit(unittest.TestCase):
         self.ctx = self.browser.new_context(service_workers="block", viewport={"width":390,"height":844})
         self.page = self.ctx.new_page()
         self.errors = []
-        self.page.on("pageerror", lambda exc:self.errors.append(type(exc).__name__))
+        self.page.on("pageerror", lambda exc:self.errors.append(str(exc)))
         self.page.on("dialog",lambda d:d.accept())
         self.fail_saricam = False
         self.saricam_attempts = 0
