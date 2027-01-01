@@ -52,6 +52,53 @@ class AtlasFamilyTests(unittest.TestCase):
             _favicon_ekle(root)
             self.assertEqual(guide.read_text(encoding='utf8'),expected)
 
+    def test_footer_unicode_body_and_footer(self):
+        from html.parser import HTMLParser
+        from tempfile import TemporaryDirectory
+        from site_derle import _proje_alt_bilgisi
+
+        class Placement(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.body=False
+                self.footer=False
+                self.placements=[]
+            def handle_starttag(self, tag, attrs):
+                if tag=="body": self.body=True
+                if tag=="footer": self.footer=True
+                if "data-atlas-footer-links" in dict(attrs):
+                    self.placements.append((self.body,self.footer))
+            def handle_endtag(self, tag):
+                if tag=="footer": self.footer=False
+                if tag=="body": self.body=False
+
+        with TemporaryDirectory() as temp:
+            root=Path(temp)
+            for name, footer in (("plain.html",""),("existing.html","<FOOTER>İl</FOOTER>")):
+                (root/name).write_text(f'<html><head><title>İl</title></head><BODY>İl ve İlçe{footer}</BODY></html>',encoding='utf8')
+            _proje_alt_bilgisi(root)
+            for page in root.glob("*.html"):
+                html=page.read_text(encoding='utf8')
+                parser=Placement();parser.feed(html)
+                self.assertEqual(parser.placements,[(True,True)],page.name)
+                self.assertTrue(html.endswith('</BODY></html>'),page.name)
+            once={page:page.read_text(encoding='utf8') for page in root.glob('*.html')}
+            _proje_alt_bilgisi(root)
+            self.assertEqual(once,{page:page.read_text(encoding='utf8') for page in root.glob('*.html')})
+
+    def test_footer_body_if_built(self):
+        site=ROOT/'_site'
+        if not site.is_dir():self.skipTest('Run site_derle.py --cikti _site for generated Pages package')
+        for page in site.rglob('*.html'):
+            html=page.read_text(encoding='utf8')
+            i=html.find('data-atlas-footer-links')
+            if i<0:continue
+            body_start=re.search(r'<body\b',html,re.I)
+            body_end=list(re.finditer(r'</body\s*>',html,re.I))
+            footer_end=list(re.finditer(r'</footer\s*>',html,re.I))
+            self.assertTrue(body_start and body_end and footer_end,str(page))
+            self.assertTrue(body_start.start()<i<footer_end[-1].start()<body_end[-1].start(),str(page))
+
     def test_favicon_paths_if_built(self):
         site=ROOT/'_site'
         if not site.is_dir():self.skipTest('Run site_derle.py --cikti _site for generated Pages package')
