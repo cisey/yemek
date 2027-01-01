@@ -10,6 +10,7 @@ Kullanım (LocalRadar kökünden):
   python site_derle.py --cikti _site
 """
 import argparse
+import hashlib
 from collections import defaultdict
 import json
 import os
@@ -315,6 +316,17 @@ def _ortak_gezinme(hedef):
             yol.write_text(html,encoding="utf-8")
 
 
+def _surumlu_stil(hedef):
+    """Version shared CSS by its exact published bytes, avoiding stale browser caches."""
+    version = hashlib.sha256((hedef / "atlas-family.css").read_bytes()).hexdigest()[:12]
+    pattern = re.compile(r'(<link\b[^>]*\bhref=")((?:\.\.?/)*atlas-family\.css)(?:\?v=[0-9a-f]+)?(?=")', re.I)
+    for yol in hedef.rglob("*.html"):
+        old = yol.read_text(encoding="utf-8")
+        new = pattern.sub(lambda m: m[1] + m[2] + "?v=" + version, old)
+        if new != old:
+            yol.write_text(new, encoding="utf-8")
+
+
 def _paketle(hedef):
     hedef.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".localradar-", dir=hedef.parent) as gecici:
@@ -338,6 +350,7 @@ def _paketle(hedef):
         _proje_alt_bilgisi(paket)
         _favicon_ekle(paket)
         _ortak_gezinme(paket)
+        _surumlu_stil(paket)
         (paket / ".nojekyll").touch()
         (paket / PAKET_ISARETI).write_text(PAKET_KIMLIGI, encoding="utf-8")
         sayilar = site_dogrula(paket)

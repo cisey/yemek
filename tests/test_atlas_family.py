@@ -23,12 +23,32 @@ class AtlasFamilyTests(unittest.TestCase):
         site=ROOT/'_site'
         if not site.is_dir():self.skipTest('Run site_derle.py --cikti _site for generated Pages package')
         self.assertTrue((site/'atlas-family.css').is_file())
-        for name in ('index.html','ara.html','kesfet.html','rehberler/Sapanca.html','populer/Sakarya.html'):
-            file=site/name
-            self.assertTrue(file.is_file(),name)
-            match=re.search(r'href="([^"]*atlas-family\.css)"',file.read_text(encoding='utf8'))
-            self.assertIsNotNone(match,name)
-            self.assertTrue((file.parent/match.group(1)).is_file(),name)
+        import hashlib
+        version=hashlib.sha256((site/'atlas-family.css').read_bytes()).hexdigest()[:12]
+        for file in site.rglob("*.html"):
+            match=re.search(r'href="([^"]*atlas-family\.css)\?v=([0-9a-f]{12})"',file.read_text(encoding='utf8'))
+            self.assertIsNotNone(match,str(file))
+            self.assertEqual(match[2],version,str(file))
+            self.assertTrue((file.parent/match[1]).is_file(),str(file))
+
+    def test_shared_css_version_changes_with_content(self):
+        from tempfile import TemporaryDirectory
+        from site_derle import _surumlu_stil
+        with TemporaryDirectory() as temp:
+            site=Path(temp); (site/"rehberler").mkdir()
+            root=site/"index.html"; nested=site/"rehberler"/"Nizip.html"
+            root.write_text('<head><link rel="stylesheet" href="./atlas-family.css"></head>',encoding="utf8")
+            nested.write_text('<head><link rel="stylesheet" href="../atlas-family.css"></head>',encoding="utf8")
+            css=site/"atlas-family.css";css.write_text("body{}",encoding="utf8")
+            _surumlu_stil(site)
+            first=[p.read_text(encoding="utf8") for p in (root,nested)]
+            self.assertTrue(all("?v=" in h for h in first))
+            _surumlu_stil(site);self.assertEqual(first,[p.read_text(encoding="utf8") for p in (root,nested)])
+            css.write_text("body{color:red}",encoding="utf8")
+            _surumlu_stil(site)
+            next=[p.read_text(encoding="utf8") for p in (root,nested)]
+            self.assertNotEqual(first,next)
+            self.assertTrue(all(h.count("?v=")==1 for h in next))
 
     def test_only_shared_font_on_atlas_sources(self):
         paths=[ROOT/name for name in ('index.html','harita.html','mekanlar.html','puanlama.html','ulusal_sablon.html','yakinimda.html','nav.js','atlas-family.css')]
