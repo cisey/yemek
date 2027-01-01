@@ -4,6 +4,7 @@ Kullanım (repo kökünden):
   python yol_uret.py --test   -> internetsiz deneme (düz çizgi Ankara-Konya), yol_test.html üretir
 Yol verisi yol_cache/ klasörüne kaydedilir; ikinci çalıştırmada internet kullanmaz.
 """
+from ortak import script_json
 import collections
 import json
 import math
@@ -266,7 +267,7 @@ ciz();
     gt = gtag_oku()
     guvenli_yaz(
         cikti,
-        S.replace("__GTAG__", gt).replace("__VERI__", json.dumps(veri, ensure_ascii=False, separators=(",", ":"))),
+        S.replace("__GTAG__", gt).replace("__VERI__", script_json(veri, ensure_ascii=False, separators=(",", ":"))),
     )
 
 

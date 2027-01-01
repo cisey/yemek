@@ -1,4 +1,5 @@
 """Gizli Cevherler -> gizli.html. Repo kökünden: python3 gizli_uret.py"""
+from ortak import script_json
 import re,json,collections,statistics
 from ortak import BUY, gtag_oku, guvenli_yaz, temiz_satirlari_yukle
 rows, ilmax, ad, elenen = temiz_satirlari_yukle()
@@ -33,7 +34,7 @@ for f,r,ort in adaylar:
     out.append(dict(ad=r['n'],il=a,ilce=r['c'] or 'Merkez',e=r.get('e'),b=r.get('b'),kat=r['S'],puan=r['p'],yorum=r['y'],link=r['l'],etiket='Benzerlerinden +%s'%('%.1f'%f).replace('.',',')))
     ic[a]+=1;kc[r['S']]+=1;br.add(r['k'])
     if len(out)==TOP:break
-veri=json.dumps(dict(secki=out,zirve=[]),ensure_ascii=False,separators=(',',':'))
+veri=script_json(dict(secki=out,zirve=[]),ensure_ascii=False,separators=(',',':'))
 S=open('ulusal_sablon.html',encoding='utf-8').read()
 S=re.sub(r'<div class="sek">.*?</div>\n','',S,flags=re.S)
 S=S.replace('</style>','.geo{background:var(--btn);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}</style>',1)

@@ -1,4 +1,5 @@
 """Türkiye'nin En'leri -> enler.html. Repo kökünden: python3 enler_uret.py"""
+from ortak import script_json
 import re,json,collections,statistics,os
 from veri_kalite import kayit_puani
 from ortak import C, HARIC, gtag_oku, guvenli_yaz, illeri_oku, kara, marka, temiz
@@ -78,7 +79,7 @@ k=max(BUY,key=lambda k:statistics.median(r['p'] for r in ic[k]));s.append(irow(k
 k=min(BUY,key=lambda k:statistics.median(r['p'] for r in ic[k]));s.append(irow(k,'ortanca puan '+str(round(statistics.median(r['p'] for r in ic[k]),2)).replace('.',',')+' · en zor beğenen ilçe (100+ mekan)'))
 k=max(BUY,key=lambda k:statistics.median(r['y'] for r in ic[k]));s.append(irow(k,'ortanca '+str(int(statistics.median(r['y'] for r in ic[k])))+' yorum · en çok yorum yazılan ilçe (100+ mekan)'))
 B.append(dict(b='İlçe rekorları',a='100\'den çok mekanı olan ilçeler arasından. Satıra dokununca o ilin gizli cevherleri açılır.',s=s))
-veri=json.dumps(dict(bolumler=B),ensure_ascii=False,separators=(',',':'))
+veri=script_json(dict(bolumler=B),ensure_ascii=False,separators=(',',':'))
 S=open('ulusal_sablon.html',encoding='utf-8').read()
 S=re.sub(r'<div class="sek">.*?</div>\n','',S,flags=re.S)
 S=S.replace("Türkiye'nin En Popüler Yerleri · Local Radar","Türkiye'nin En'leri · Local Radar").replace("🏆 Türkiye'nin En Popüler Yerleri","🏅 Türkiye'nin En'leri")

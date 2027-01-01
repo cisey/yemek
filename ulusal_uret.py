@@ -1,5 +1,6 @@
 """Türkiye'nin En Popüler 100 Yeri -> ulusal.html (2 sekme: Türkiye Seçkisi + 81 İlin Zirvesi).
 Çalıştır (repo kökünden): python3 ulusal_uret.py"""
+from ortak import script_json
 import collections
 import json
 import math
@@ -44,7 +45,7 @@ for il in sorted(ilmax,key=lambda a:ad[a].replace('İ','I').lower()):
     else:c=[r for r in L if r['p']>0];ek=' · az yorumlu'
     if not c:continue
     z=o(max(c,key=lambda r:r['sk']),'{:,} yerden #1'.format(n).replace(',','.')+ek);z['plaka']=PLAKA.get(C.fold(ad[il]),'');zirve.append(z)
-veri=json.dumps(dict(secki=secki,zirve=zirve),ensure_ascii=False,separators=(',',':'))
+veri=script_json(dict(secki=secki,zirve=zirve),ensure_ascii=False,separators=(',',':'))
 gt=gtag_oku()
 S=open('ulusal_sablon.html',encoding='utf-8').read()
 guvenli_yaz('ulusal.html',S.replace('__GTAG__',gt).replace('__VERI__',veri))

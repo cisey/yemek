@@ -1,6 +1,7 @@
 """Mahalle sayfası -> mahalle.html + mahalle/<il>.json  (mahalle.html?il=Gaziantep)
 Gerekenler: data/iller/ (veya rehberler/) ve mahalle_esle.json
 Kullanım (repo klasöründe):  python mahalle_uret.py"""
+from ortak import script_json
 import re,json,collections,os,sys
 from ortak import C, gtag_oku, guvenli_json_yaz, guvenli_yaz, illeri_oku, kara, temiz
 from veri_kalite import kayit_puani
@@ -78,7 +79,7 @@ fetch("mahalle/"+encodeURIComponent(cur.f)+".json").then(function(r){return r.js
  sec.onchange=function(){lim=40;ciz()};$("mara").oninput=function(){lim=40;ciz()};ciz();
 }).catch(function(){$("liste").innerHTML='<div class="bos">Mahalle verisi yüklenemedi.</div>'+FOOT});
 })();
-</script>'''.replace('__D__',json.dumps(iller,ensure_ascii=False,separators=(',',':')))
+</script>'''.replace('__D__',script_json(iller,ensure_ascii=False,separators=(',',':')))
 j0=S.index('<script>\n');j1=S.index('</script>',j0)+9
 S=S[:j0]+JS+S[j1:]
 gt=gtag_oku()

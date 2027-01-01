@@ -1,4 +1,5 @@
 """Tek İşin Ustaları -> ustalar.html. Repo kökünden: python3 ustalar_uret.py"""
+from ortak import script_json
 import re,json,collections
 from ortak import C, HARIC, USTA_DIGER as DIGER, USTA_GR as GR, gtag_oku, guvenli_yaz, illeri_oku, kara, marka, temiz
 MIN_Y,MIN_P,TOP,ILKOTA,MINGRUP,K=50,4.3,60,10,20,250
@@ -28,7 +29,7 @@ for k,_ in GR:
         ic[r['il']]+=1;br.add(r['k']);out.append(dict(ad=r['n'],il=r['il'],ilce=r['c'],kat=r['S'],puan=r['p'],yorum=r['y'],link=r['l'],e=r['e'],b=r['b']))
         if len(out)==TOP:break
     gruplar.append(dict(ad=k,toplam=len(L),liste=out))
-veri=json.dumps(dict(gruplar=gruplar),ensure_ascii=False,separators=(',',':'))
+veri=script_json(dict(gruplar=gruplar),ensure_ascii=False,separators=(',',':'))
 S=open('ulusal_sablon.html',encoding='utf-8').read()
 S=re.sub(r'<div class="sek">.*?</div>\n','<div class="chips" id="chips"></div>\n',S,flags=re.S)
 S=S.replace('</style>','.geo{background:var(--btn);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}</style>',1)

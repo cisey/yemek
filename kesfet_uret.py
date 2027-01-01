@@ -1,4 +1,5 @@
 """Keşfet sayfası -> kesfet.html. Repo kökünden: python3 kesfet_uret.py"""
+from ortak import script_json
 import re,html,json
 G=[('Mekan Bul',[
  ('📍','Yakınımdakiler','Konumuna göre yakındaki iyi yerler, mesafe sırasıyla.','yakinimda.html'),
@@ -28,7 +29,7 @@ a=S.index('<div class="fl">');b=S.index('</div>',a)+6;S=S[:a]+S[b:]
 a=S.index('<div class="not">');b=S.index('</div>',a)+6;S=S[:a]+S[b:]
 S=S.replace('</style>','.kb{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin:18px 2px 6px}.k .no{font-size:24px;min-width:36px;text-align:center;color:inherit}</style>',1)
 j0=S.index('<script>\n');j1=S.index('</script>',j0)
-S=S[:j0]+'<script>\n(function(){var $=function(i){return document.getElementById(i)};$("ac").textContent="Local Radar\'daki tüm sayfalar, ne işe yaradıklarıyla.";$("say").textContent="";["sf","df"].forEach(function(i){var e=$(i);if(e)e.style.display="none"});$("liste").innerHTML=%s})();\n'%json.dumps(h,ensure_ascii=False)+S[j1:]
+S=S[:j0]+'<script>\n(function(){var $=function(i){return document.getElementById(i)};$("ac").textContent="Local Radar\'daki tüm sayfalar, ne işe yaradıklarıyla.";$("say").textContent="";["sf","df"].forEach(function(i){var e=$(i);if(e)e.style.display="none"});$("liste").innerHTML=%s})();\n'%script_json(h,ensure_ascii=False)+S[j1:]
 from ortak import gtag_oku, guvenli_yaz
 gt = gtag_oku()
 guvenli_yaz('kesfet.html', S.replace('__GTAG__', gt).replace('__VERI__', '{}'))

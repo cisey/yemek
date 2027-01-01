@@ -1,4 +1,5 @@
 """İlçesinin Yıldızları -> ilce.html. Repo kökünden: python3 ilce_uret.py"""
+from ortak import script_json
 import re,json,collections,statistics
 from veri_kalite import kayit_puani
 from ortak import C, HARIC, gtag_oku, guvenli_yaz, illeri_oku, kara, marka, temiz
@@ -33,7 +34,7 @@ for (il,c),L in ilcel.items():
         out.append(dict(ad=r['n'],il=r['il'],ilce=c,kat=r['S'],puan=r['p'],yorum=r['y'],link=r['l'],etiket=et,e=round(r['e'],4),b=round(r['b'],4),G=r['G'],nn=len(L)))
 out.sort(key=lambda x:-x['G'])
 for i,x in enumerate(out):x['i']=i;del x['G']
-veri=json.dumps(dict(secki=out,zirve=[]),ensure_ascii=False,separators=(',',':'))
+veri=script_json(dict(secki=out,zirve=[]),ensure_ascii=False,separators=(',',':'))
 S=open('ulusal_sablon.html',encoding='utf-8').read()
 S=re.sub(r'<div class="sek">.*?</div>\n','',S,flags=re.S)
 S=S.replace("Türkiye'nin En Popüler Yerleri · Local Radar","İlçesinin Yıldızları · Local Radar").replace("🏆 Türkiye'nin En Popüler Yerleri","⭐ İlçesinin Yıldızları")
