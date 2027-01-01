@@ -89,7 +89,7 @@ class BrowserAudit(unittest.TestCase):
                 self.assertTrue(self.page.locator("body").evaluate("(e)=>e.classList.contains('macik')||e.classList.contains('lr-macik')"))
                 group = self.page.locator(drawer + " .lr-other-atlases")
                 self.assertTrue(group.is_visible())
-                self.assertEqual(self.page.locator(drawer + " a").count(), 4)
+                self.assertEqual(self.page.locator(drawer + " a").count(), 5)
                 self.assertEqual(group.locator("a").evaluate_all("(as)=>as.map(a=>a.href)"), expected)
                 self.assertEqual(self.page.locator(drawer + " h3 + section.lr-other-atlases").count(), 1)
                 colors = group.locator("a").evaluate_all("(as)=>as.map(a=>getComputedStyle(a).borderInlineStartColor)")
@@ -127,7 +127,8 @@ class BrowserAudit(unittest.TestCase):
                     for href in ("https://project-osrm.org/","https://www.openstreetmap.org/copyright","gizlilik.html","https://github.com/cisey/yemek","https://cisey.github.io/","https://github.com/cisey/local-radar"):
                         self.assertEqual(self.page.locator(f'footer.source-footer a[href="{href}"]').count(),1,href)
                     self.assertNotIn("veriler değişebilir",self.page.locator("footer.source-footer").inner_text())
-                    self.assertEqual(self.page.locator('a[href="puanlama.html"]').count(),1)
+                    self.assertEqual(self.page.locator('.container a[href$="puanlama.html"]').count(),0)
+                    self.assertEqual(self.page.locator("#mcek .lr-score-link").evaluate("(e)=>e.href"),self.base+"puanlama.html")
                     if width>=390:
                         self.assertLessEqual(self.page.locator("footer.source-footer").evaluate("(e)=>e.offsetHeight"),185)
         self.go("kesfet.html")
@@ -234,6 +235,10 @@ class BrowserAudit(unittest.TestCase):
                     self.assertEqual(self.page.locator("html").get_attribute("data-tema"),"dark" if theme=="light" else "light")
                     bar.locator(".lr-menu-control").click()
                     self.assertEqual(self.page.locator("#lrCek .lr-other-atlases a").count(),4)
+                    score=self.page.locator("#lrCek .lr-score-link")
+                    self.assertEqual(score.count(),1)
+                    self.assertEqual(score.evaluate("(e)=>e.href"),self.base+"puanlama.html")
+                    self.assertEqual(score.evaluate("(e)=>e.nextElementSibling.id"),"ekleBtn")
                     self.assertTrue(self.page.locator("#lrCek #ekleBtn").is_visible())
                     self.assertEqual(self.page.locator("footer #ekleBtn").count(),0)
                     if path!="404.html":
@@ -290,6 +295,27 @@ class BrowserAudit(unittest.TestCase):
             self.assertEqual(len(page.locator("#cards").evaluate("(e)=>getComputedStyle(e).gridTemplateColumns").split()),1)
         finally:
             context.close()
+
+    def test_scoring_moved_to_drawer(self):
+        for width in (390,1366):
+            for theme in ("light","dark"):
+                self.page.set_viewport_size({"width":width,"height":844})
+                for path,button,drawer in (("index.html","#menuBtn","#mcek"),("rehberler/Sapanca.html",".lr-menu-control","#lrCek"),("mekanlar.html",".lr-menu-control","#lrCek")):
+                    with self.subTest(width=width,theme=theme,path=path):
+                        self.go(path)
+                        self.page.evaluate("(t)=>{localStorage.setItem('tema',t);document.documentElement.dataset.tema=t}",theme)
+                        if path=="index.html":
+                            self.assertEqual(self.page.locator('.container a[href$="puanlama.html"]').count(),0)
+                        self.page.locator(button).click()
+                        link=self.page.locator(drawer+" .lr-score-link")
+                        self.assertEqual(link.count(),1)
+                        self.assertEqual(link.inner_text(),"Puanlama")
+                        self.assertEqual(link.evaluate("(e)=>e.href"),self.base+"puanlama.html")
+                        self.assertEqual(link.evaluate("(e)=>[e.previousElementSibling.className,e.nextElementSibling.id,e.offsetHeight,getComputedStyle(e).borderRadius]"),["lr-other-atlases","ekleBtn",48,"10px"])
+                        link.click()
+                        self.page.wait_for_url(self.base+"puanlama.html")
+                        self.page.locator(".atlas-home-header .atlas-brand-home").click()
+                        self.page.wait_for_url(self.base)
 
     def test_brand_title_links_to_canonical_home(self):
         paths=("index.html","kesfet.html","il.html?il=Sakarya","ulusal.html","populer/Sakarya.html","rehberler/Sapanca.html","ara.html","yakinimda.html","mahalle.html","harita.html","mekanlar.html","gizlilik.html","404.html","yol.html","kumeler.html","gizli.html","ustalar.html","imza.html","dna.html","enler.html","ilce.html","bolge.html","puanlama.html")

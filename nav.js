@@ -197,6 +197,15 @@
     }
   }
 
+  // Scoring help is one shared drawer action, directly above Install.
+  if (atlasDrawer && !atlasDrawer.querySelector('.lr-score-link')) {
+    var scoreLink=document.createElement('a');
+    scoreLink.className='lr-score-link';
+    scoreLink.href=new URL('puanlama.html',document.currentScript.src).href;
+    scoreLink.textContent='Puanlama';
+    atlasDrawer.insertBefore(scoreLink,atlasDrawer.querySelector('#ekleBtn'));
+  }
+
   function setupFooter() {
     if (sayfa==='404.html') document.body.classList.add('lr-error-page');
     var sourceFooter=document.querySelector('footer');
