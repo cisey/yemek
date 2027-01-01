@@ -89,6 +89,7 @@ h2 {font-size:16px;line-height:1.35;font-weight:700;letter-spacing:0;text-transf
 /* Shared Atlas footer: compact, centered and source-specific. */
 .source-footer{margin:22px 0 4px;padding:14px 0 4px;border-top:1px solid var(--atlas-line);text-align:center;color:var(--atlas-muted);font-family:var(--atlas-font);font-size:.74rem;line-height:1.6;overflow-wrap:anywhere}
 .source-footer p{margin:3px 0;padding:0;text-align:center;font:inherit}
+html[data-tema] .source-footer p{color:var(--atlas-muted)}
 .source-footer a{font:inherit;display:inline;padding:0;border:0;border-radius:0;color:var(--atlas-muted);text-decoration:underline;text-underline-offset:2px}
 .source-footer .personal-site{color:var(--atlas-accent);font-weight:600}
 .source-footer a:focus-visible{outline:2px solid var(--atlas-accent);outline-offset:2px}
@@ -98,7 +99,7 @@ h2 {font-size:16px;line-height:1.35;font-weight:700;letter-spacing:0;text-transf
 
 /* Identical compact brand bar on all subpages; page navigation stays separate. */
 .lr-brand-header{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;padding:4px;margin:0 0 8px;border:1px solid var(--atlas-line);border-radius:12px;background:var(--atlas-panel);min-height:48px}
-.lr-brand-header .lr-brand-title{flex:1;min-width:0;font-size:17px;font-weight:700;line-height:1.25;white-space:nowrap;margin:0;color:var(--atlas-ink)}
+.lr-brand-header .lr-brand-title{flex:1;min-width:0;text-align:left;font-size:17px;font-weight:700;line-height:1.25;white-space:nowrap;margin:0;color:var(--atlas-ink)}
 .lr-brand-header .lr-menu-control,.lr-brand-header .lr-theme-control{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--atlas-ink)}
 .lr-brand-header svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .lr-brand-header .home-theme-moon{display:none}
@@ -111,7 +112,23 @@ html[data-tema="light"] .lr-brand-header .home-theme-moon{display:block}
 .lr-install-status{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:88%;z-index:1100;background:var(--atlas-panel);color:var(--atlas-ink);border:1px solid var(--atlas-line);border-radius:14px;padding:12px 16px;text-align:center}
 
 body.lr-error-page{display:block;text-align:center;padding:16px}
-body.lr-error-page>div:first-child{max-width:680px;margin:0 auto}
+body.lr-error-page>div:first-child{width:100%;max-width:680px;margin:0 auto}
 
 /* Compact source rows on narrow screens; no attribution is dropped. */
 @media(min-width:860px){.source-footer .footer-source-separator{display:none}.source-footer .footer-route-source{display:block;margin-top:3px}}
+
+/* Align only the brand bar with the homepage at every responsive width.
+   The existing page-specific content wrapper keeps its original width. */
+.lr-brand-header,.source-footer.lr-sub-footer{box-sizing:border-box;position:relative;left:50%;transform:translateX(-50%);width:min(calc(100vw - 32px),548px);max-width:none;margin-inline:0}
+@media(min-width:860px){html:not([data-lr-layout="mobile"]) .lr-brand-header,html:not([data-lr-layout="mobile"]) .source-footer.lr-sub-footer{width:min(calc(100vw - 64px),1336px)}}
+html[data-lr-layout-choice="mobile"] body>.wrap,
+html[data-lr-layout-choice="mobile"] body>.kap,
+html[data-lr-layout-choice="mobile"] body>.w,
+html[data-lr-layout-choice="mobile"] body>main{max-width:580px;margin-inline:auto}
+html[data-lr-layout-choice="mobile"] .cards,
+html[data-lr-layout-choice="mobile"] .liste-kutu,
+html[data-lr-layout-choice="mobile"] #list>div{grid-template-columns:minmax(0,1fr)}
+html[data-lr-layout-choice="mobile"] #filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-lr-layout-choice="mobile"] #filters>.search{grid-column:1/-1}
+html[data-lr-layout-choice="desktop"] .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-lr-layout-choice="desktop"] #list>div{grid-template-columns:repeat(2,minmax(0,1fr))}

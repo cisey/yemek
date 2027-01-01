@@ -206,6 +206,18 @@ class BrowserAudit(unittest.TestCase):
                     self.assertEqual(bar.locator(":scope > *").count(),3)
                     self.assertEqual(bar.locator("strong").inner_text(),"Lezzet Atlası")
                     self.assertEqual(bar.locator("img").count(),0)
+                    geom=bar.evaluate("""e=>{const r=e.getBoundingClientRect(),b=e.querySelector('button').getBoundingClientRect(),t=e.querySelector('strong').getBoundingClientRect();return [r.x,r.width,innerWidth-r.right,b.x-r.x,t.x-r.x]}""")
+                    self.assertGreaterEqual(geom[0],11.9,geom)
+                    self.assertGreaterEqual(geom[2],11.9,geom)
+                    self.assertAlmostEqual(geom[3],5,delta=1)
+                    self.assertAlmostEqual(geom[4],55,delta=1)
+                    expected=min(width-64,1336) if width>=860 else min(width-32,548)
+                    self.assertAlmostEqual(geom[1],expected,delta=1)
+                    self.assertAlmostEqual(geom[0],(width-expected)/2,delta=1)
+                    footer_geom=self.page.locator("footer.source-footer").evaluate("""e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return [r.x,r.width,s.textAlign,s.fontSize,s.lineHeight]}""")
+                    self.assertAlmostEqual(footer_geom[0],(width-expected)/2,delta=1)
+                    self.assertAlmostEqual(footer_geom[1],expected,delta=1)
+                    self.assertEqual(footer_geom[2:],["center","11.84px","18.944px"])
                     style=bar.locator("strong").evaluate("(e)=>[getComputedStyle(e).fontFamily,getComputedStyle(e).fontSize,getComputedStyle(e).fontWeight]")
                     self.assertEqual(style,['system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif','17px','700'])
                     self.assertEqual(self.page.locator("#lrCek").evaluate("(e)=>getComputedStyle(e).fontFamily"),style[0])
@@ -219,12 +231,72 @@ class BrowserAudit(unittest.TestCase):
                     self.assertEqual(self.page.locator("#lrCek .lr-other-atlases a").count(),4)
                     self.assertTrue(self.page.locator("#lrCek #ekleBtn").is_visible())
                     self.assertEqual(self.page.locator("footer #ekleBtn").count(),0)
+                    if path!="404.html":
+                        self.assertEqual(self.page.locator("footer.source-footer .layout-switch button").count(),2)
+                        self.assertEqual(self.page.locator("footer.source-footer .layout-switch button[aria-pressed=true]").inner_text(),"Masaüstü" if width>=860 else "Mobil")
                     self.page.keyboard.press("Escape")
         self.go("kesfet.html")
         self.page.locator(".lr-menu-control").click()
         self.page.evaluate("""()=>{window.installPromptCalls=0;let e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>window.installPromptCalls++;e.userChoice=Promise.resolve({outcome:'dismissed'});window.dispatchEvent(e)}""")
         self.page.locator("#lrCek #ekleBtn").click()
         self.assertEqual(self.page.evaluate("window.installPromptCalls"),1)
+
+    def test_cards_layout_preference(self):
+        self.page.set_viewport_size({"width":1366,"height":844})
+        self.go("mekanlar.html")
+        self.page.wait_for_function("document.querySelector('#cards').children.length>0")
+        footer=self.page.locator("footer.source-footer .layout-switch")
+        self.assertEqual(footer.locator("button").count(),2)
+        def columns():
+            return len(self.page.locator("#cards").evaluate("(e)=>getComputedStyle(e).gridTemplateColumns").split())
+        self.assertEqual(columns(),3)
+        footer.locator('[data-choice="mobile"]').click()
+        self.assertEqual(columns(),1)
+        self.assertEqual(self.page.locator("html").get_attribute("data-lr-layout"),"mobile")
+        self.assertEqual(self.page.evaluate("localStorage.getItem('lezzet-atlasi-layout-v1')"),"mobile")
+        self.go("index.html")
+        self.assertEqual(self.page.locator("html").get_attribute("data-layout"),"mobile")
+        self.go("mekanlar.html")
+        self.assertEqual(columns(),1)
+        footer.locator('[data-choice="desktop"]').click()
+        self.assertEqual(columns(),3)
+        self.assertEqual(self.page.locator("html").get_attribute("data-lr-layout"),"desktop")
+        self.go("rehberler/Sapanca.html")
+        self.assertEqual(self.page.locator("html").get_attribute("data-lr-layout"),"desktop")
+        self.assertEqual(self.page.locator("footer.source-footer .layout-switch button[aria-pressed=true]").inner_text(),"Masaüstü")
+        self.page.locator("footer.source-footer .layout-switch [data-choice=mobile]").click()
+        self.assertEqual(self.page.locator("html").get_attribute("data-lr-layout"),"mobile")
+        self.assertEqual(len(self.page.locator("#list>div").first.evaluate("(e)=>getComputedStyle(e).gridTemplateColumns").split()),1)
+
+    def test_cards_layout_on_mobile_emulation(self):
+        context=self.browser.new_context(viewport={"width":390,"height":844},screen={"width":390,"height":844},is_mobile=True,has_touch=True,device_scale_factor=1,service_workers="block")
+        try:
+            context.route("**/*",lambda route:route.continue_() if route.request.url.startswith(self.base) else route.abort())
+            page=context.new_page()
+            page.goto(self.base+"mekanlar.html",wait_until="domcontentloaded")
+            page.wait_for_function("document.querySelector('#cards').children.length>0")
+            layout=page.locator("footer.source-footer .layout-switch")
+            self.assertEqual(len(page.locator("#cards").evaluate("(e)=>getComputedStyle(e).gridTemplateColumns").split()),1)
+            layout.locator('[data-choice=desktop]').click()
+            page.wait_for_function("innerWidth>=1000")
+            self.assertEqual(len(page.locator("#cards").evaluate("(e)=>getComputedStyle(e).gridTemplateColumns").split()),3)
+            layout.locator('[data-choice=mobile]').click()
+            page.wait_for_function("innerWidth<600")
+            self.assertEqual(len(page.locator("#cards").evaluate("(e)=>getComputedStyle(e).gridTemplateColumns").split()),1)
+        finally:
+            context.close()
+
+    def test_scoring_desktop_header_footer(self):
+        for width in (1366,1920):
+            for theme in ("light","dark"):
+                self.page.set_viewport_size({"width":width,"height":900})
+                measurements=[]
+                for path in ("index.html","puanlama.html"):
+                    self.go(path)
+                    self.page.evaluate("(t)=>{localStorage.setItem('tema',t);document.documentElement.dataset.tema=t}",theme)
+                    measurements.append(self.page.evaluate("""()=>[document.querySelector('.atlas-home-header'),document.querySelector('footer.source-footer')].map(e=>{const r=e.getBoundingClientRect();return [r.x,r.width]})"""))
+                    self.assertEqual(self.page.evaluate("document.documentElement.scrollWidth-innerWidth"),0)
+                self.assertEqual(measurements[0],measurements[1])
 
     def test_guide_header_compact(self):
         for width, theme in ((320,"light"),(390,"light"),(390,"dark"),(1366,"light"),(1366,"dark")):

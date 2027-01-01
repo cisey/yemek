@@ -179,17 +179,44 @@
     }
   }
 
-  if (!isHome) {
+  function setupFooter() {
+    if (sayfa==='404.html') document.body.classList.add('lr-error-page');
     var sourceFooter=document.querySelector('footer');
     if(sourceFooter){
-      sourceFooter.classList.add('source-footer');
+      sourceFooter.classList.add('source-footer','lr-sub-footer');
       var wrapper=document.querySelector('body > .wrap, body > .kap, body > .w, body > .container, body > main');
       if(sayfa==='404.html'){
         document.body.classList.add('lr-error-page');
         wrapper=document.body.firstElementChild;
       }
       if(wrapper && sourceFooter.parentElement===document.body && wrapper!==sourceFooter) wrapper.appendChild(sourceFooter);
+      // Same persisted preference as the homepage, with real responsive behavior.
+      if (!sourceFooter.querySelector('.layout-switch') && sayfa !== '404.html') {
+        var layout=document.createElement('div');layout.className='layout-switch';
+        layout.setAttribute('role','group');layout.setAttribute('aria-label','Görünüm');
+        layout.innerHTML='<button type="button" data-choice="mobile" aria-pressed="false">Mobil</button><span aria-hidden="true">·</span><button type="button" data-choice="desktop" aria-pressed="false">Masaüstü</button>';
+        sourceFooter.appendChild(layout);
+        var layoutKey='lezzet-atlasi-layout-v1',layoutChoice='auto',mq=matchMedia('(min-width:860px)');
+        try{var stored=localStorage.getItem(layoutKey);if(stored==='mobile'||stored==='desktop')layoutChoice=stored}catch(e){}
+        var viewport=document.querySelector('meta[name="viewport"]');
+        function setLayout(){
+          var mode=layoutChoice==='auto'?(mq.matches?'desktop':'mobile'):layoutChoice;
+          document.documentElement.dataset.lrLayout=mode;
+          document.documentElement.dataset.lrLayoutChoice=layoutChoice;
+          if(viewport) viewport.content=mode==='desktop'&&layoutChoice==='desktop'&&screen.width<860?'width=1100':'width=device-width, initial-scale=1, viewport-fit=cover';
+          layout.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.choice===mode))});
+        }
+        layout.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){layoutChoice=b.dataset.choice;try{localStorage.setItem(layoutKey,layoutChoice)}catch(e){}setLayout()})});
+        mq.addEventListener('change',function(){if(layoutChoice==='auto')setLayout()});
+        window.addEventListener('storage',function(e){if(e.key===layoutKey){layoutChoice=e.newValue==='mobile'||e.newValue==='desktop'?e.newValue:'auto';setLayout()}});
+        setLayout();
+      }
     }
+  }
+
+  if (!isHome) {
+    if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',setupFooter,{once:true});
+    else setupFooter();
   }
 
   // --- 2) Yukarı Çık (↑) Düğmesi ---
