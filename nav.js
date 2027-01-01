@@ -61,6 +61,7 @@
     // Same compact brand bar as the home page; existing page controls remain below it.
     var hedefBar = document.querySelector('.top, .ust-sol, .ust-bar');
     var geri = document.querySelector('header a.geri, a.geri, a.back, a.back-btn');
+    if (!geri && sayfa === 'gizlilik.html') geri = document.querySelector('.w > p:first-child a');
     var nativeTheme = document.querySelector('#temaBtn, .tema-btn');
     var host = hedefBar || geri || document.body.firstElementChild;
     var brandBar = document.createElement('div');
@@ -105,7 +106,15 @@
       if (oldBrand && oldBrand.textContent.trim()==='Lezzet Atlası') oldBrand.remove();
       hedefBar.before(brandBar);
     } else if (geri) {
-      geri.before(brandBar);
+      var previous = geri.parentElement.tagName === 'P' ? geri.parentElement : geri;
+      previous.before(brandBar);
+      hedefBar = document.createElement('div');
+      hedefBar.className = 'lr-page-links';
+      hedefBar.setAttribute('role','navigation');
+      hedefBar.setAttribute('aria-label','Sayfa bağlantıları');
+      brandBar.after(hedefBar);
+      hedefBar.appendChild(geri);
+      if (previous !== geri && !previous.textContent.trim() && !previous.children.length) previous.remove();
     } else if (host && host.tagName !== 'SCRIPT') {
       host.prepend(brandBar);
     } else {
@@ -118,9 +127,14 @@
       araBtn.textContent = '🔎';
       araBtn.setAttribute('aria-label', 'Türkiye geneli arama');
       araBtn.title = 'Türkiye geneli arama';
-      if (hedefBar) hedefBar.appendChild(araBtn);
-      else if (geri) geri.after(araBtn);
-      else brandBar.after(araBtn);
+      if (!hedefBar) {
+        hedefBar = document.createElement('div');
+        hedefBar.className = 'lr-page-links';
+        hedefBar.setAttribute('role','navigation');
+        hedefBar.setAttribute('aria-label','Sayfa bağlantıları');
+        brandBar.after(hedefBar);
+      }
+      hedefBar.appendChild(araBtn);
     }
 
   }
