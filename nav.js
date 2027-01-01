@@ -157,6 +157,58 @@
     atlasDrawer.querySelector('h3').insertAdjacentElement('afterend', atlasSection);
   }
 
+  // Keep both existing drawers modal and keyboard-accessible without changing their click/touch logic.
+  if (atlasDrawer) {
+    var homeDrawer = atlasDrawer.id === 'mcek';
+    var drawerTrigger = homeDrawer ? document.getElementById('menuBtn') : document.querySelector('button.lr-nav-btn[aria-label="Menüyü aç"]');
+    var drawerBackdrop = document.getElementById(homeDrawer ? 'mperde' : 'lrPerde');
+    var drawerClass = homeDrawer ? 'macik' : 'lr-macik';
+    var drawerHeading = atlasDrawer.querySelector('h3');
+    var drawerClose = drawerHeading && drawerHeading.querySelector('button');
+    var backgroundDisabled = [];
+    var drawerOpen = null;
+    if (drawerTrigger && drawerHeading && drawerClose) {
+      drawerHeading.id = 'atlas-drawer-title';
+      atlasDrawer.setAttribute('role', 'dialog');
+      atlasDrawer.setAttribute('aria-labelledby', drawerHeading.id);
+      drawerTrigger.setAttribute('aria-controls', atlasDrawer.id);
+      drawerTrigger.setAttribute('aria-haspopup', 'dialog');
+      function syncDrawerAccessibility() {
+        var open = document.body.classList.contains(drawerClass);
+        if (drawerOpen === open) return;
+        drawerTrigger.setAttribute('aria-expanded', String(open));
+        if (open) {
+          atlasDrawer.removeAttribute('inert');
+          atlasDrawer.removeAttribute('aria-hidden');
+          atlasDrawer.setAttribute('aria-modal', 'true');
+          drawerClose.focus({preventScroll:true});
+          backgroundDisabled = Array.prototype.filter.call(document.body.children, function (node) {
+            return node !== atlasDrawer && node !== drawerBackdrop && !node.hasAttribute('inert') && !/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(node.tagName);
+          });
+          backgroundDisabled.forEach(function (node) {node.setAttribute('inert', '');});
+        } else {
+          backgroundDisabled.forEach(function (node) {node.removeAttribute('inert');});
+          backgroundDisabled = [];
+          if (drawerOpen === true) drawerTrigger.focus({preventScroll:true});
+          atlasDrawer.setAttribute('inert', '');
+          atlasDrawer.setAttribute('aria-hidden', 'true');
+          atlasDrawer.removeAttribute('aria-modal');
+        }
+        drawerOpen = open;
+      }
+      syncDrawerAccessibility();
+      new MutationObserver(syncDrawerAccessibility).observe(document.body, {attributes:true,attributeFilter:['class']});
+      atlasDrawer.addEventListener('keydown', function (event) {
+        if (event.key !== 'Tab' || !drawerOpen) return;
+        var focusable = Array.prototype.filter.call(atlasDrawer.querySelectorAll('a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])'), function (node) {return node.getClientRects().length > 0 && !node.closest('[hidden],[inert]');});
+        if (!focusable.length) return;
+        var first = focusable[0], last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {event.preventDefault(); last.focus();}
+        else if (!event.shiftKey && document.activeElement === last) {event.preventDefault(); first.focus();}
+      });
+    }
+  }
+
   // --- 2) Yukarı Çık (↑) Düğmesi ---
   var yukari = document.createElement('button');
   yukari.type = 'button';

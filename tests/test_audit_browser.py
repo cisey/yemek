@@ -96,6 +96,53 @@ class BrowserAudit(unittest.TestCase):
                 self.page.keyboard.press("Escape")
                 self.assertFalse(self.page.locator("body").evaluate("(e)=>e.classList.contains('macik')||e.classList.contains('lr-macik')"))
 
+    def test_drawer_keyboard_focus_and_background(self):
+        for width in (320,390,1366):
+            for theme in ("light","dark"):
+                for path,drawer,opener,backdrop,behind in (
+                    ("index.html","#mcek","#menuBtn","#mperde","#searchInput"),
+                    ("rehberler/Sapanca.html","#lrCek","button.lr-nav-btn","#lrPerde","#q"),
+                ):
+                    with self.subTest(width=width,theme=theme,path=path):
+                        self.page.set_viewport_size({"width":width,"height":844})
+                        self.go(path)
+                        self.page.evaluate("(t)=>{localStorage.setItem('tema',t);document.documentElement.dataset.tema=t}",theme)
+                        nav=self.page.locator(drawer)
+                        trigger=self.page.locator(opener).first
+                        close=nav.locator("h3 button")
+                        self.assertIsNotNone(nav.get_attribute("inert"))
+                        self.assertEqual(nav.get_attribute("aria-hidden"),"true")
+                        self.assertEqual(trigger.get_attribute("aria-expanded"),"false")
+                        trigger.focus()
+                        nav.locator("a").first.focus()
+                        self.assertTrue(trigger.evaluate("e=>document.activeElement===e"))
+                        for action in ("escape","close","backdrop"):
+                            trigger.click()
+                            self.page.wait_for_function("(s)=>!document.querySelector(s).inert",arg=drawer)
+                            self.assertEqual(nav.get_attribute("aria-modal"),"true")
+                            self.assertEqual(trigger.get_attribute("aria-expanded"),"true")
+                            self.assertTrue(close.evaluate("e=>document.activeElement===e"))
+                            self.assertTrue(self.page.locator(behind).evaluate('e=>e.closest("[inert]")!==null'))
+                            first=nav.locator("button,a[href]").first
+                            last=nav.locator("button,a[href]").last
+                            first.focus()
+                            self.page.keyboard.press("Shift+Tab")
+                            self.assertTrue(last.evaluate("e=>document.activeElement===e"))
+                            self.page.keyboard.press("Tab")
+                            self.assertTrue(first.evaluate("e=>document.activeElement===e"))
+                            nav.locator(".lr-other-atlases a").first.focus()
+                            if action=="escape":
+                                self.page.keyboard.press("Escape")
+                            elif action=="close":
+                                close.click()
+                            else:
+                                self.page.locator(backdrop).click(position={"x":width-3,"y":10})
+                            self.page.wait_for_function("(s)=>document.querySelector(s).inert",arg=drawer)
+                            self.assertEqual(nav.get_attribute("aria-hidden"),"true")
+                            self.assertEqual(trigger.get_attribute("aria-expanded"),"false")
+                            self.assertTrue(trigger.evaluate("e=>document.activeElement===e"))
+                            self.assertFalse(self.page.locator(behind).evaluate('e=>e.closest("[inert]")!==null'))
+
     def test_guide_header_compact(self):
         for width, theme in ((320,"light"),(390,"light"),(390,"dark"),(1366,"light"),(1366,"dark")):
             with self.subTest(width=width,theme=theme):
