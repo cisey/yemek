@@ -93,7 +93,12 @@ html[data-hv="6"] #map .leaflet-tile-pane{filter:saturate(.55) brightness(.92)}
 .top>.lr-nav-btn{min-width:44px;min-height:44px;justify-content:center;padding:6px 8px;border-radius:10px}
 @media(max-width:600px){
   .top{gap:4px}
-  .top>a.back,.top>.tema-btn{font-size:12px;padding:6px 7px;min-height:44px}
+  .top>a.back,.top>.tema-btn{font-size:12px;padding:6px 4px;min-width:44px;min-height:44px}
+}
+@media(min-width:360px) and (max-width:600px){
+  .top{flex-wrap:nowrap}
+  .top>.lr-nav-btn{flex:0 0 44px}
+  .top>a.back,.top>.tema-btn{flex:0 1 auto;white-space:normal;overflow-wrap:anywhere;text-align:center;justify-content:center;line-height:1.2}
 }
 </style>
 </head><body><div class="wrap">
