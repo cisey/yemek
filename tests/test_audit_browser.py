@@ -96,6 +96,38 @@ class BrowserAudit(unittest.TestCase):
                 self.page.keyboard.press("Escape")
                 self.assertFalse(self.page.locator("body").evaluate("(e)=>e.classList.contains('macik')||e.classList.contains('lr-macik')"))
 
+    def test_brand_png_icons_match_favicon(self):
+        self.go("index.html")
+        logo=self.page.locator(".radar-icon img")
+        self.assertEqual(logo.evaluate("(e)=>e.src"),self.base+"ikon-192.png")
+        self.page.wait_for_function("document.querySelector('.radar-icon img').naturalWidth===192")
+        comparisons=self.page.evaluate("""async()=>{
+            let manifest=await (await fetch('manifest.json')).json();
+            async function load(src){let image=new Image();image.src=src;await image.decode();return image;}
+            let svg=await load('favicon.svg');
+            let results=[];
+            for(let entry of manifest.icons){
+                let n=parseInt(entry.sizes,10),png=await load(entry.src);
+                let canvas=document.createElement('canvas');canvas.width=canvas.height=n;
+                let ctx=canvas.getContext('2d', {willReadFrequently:true});
+                function pixels(img){ctx.clearRect(0,0,n,n);ctx.drawImage(img,0,0,n,n);return ctx.getImageData(0,0,n,n).data;}
+                let a=pixels(svg),b=pixels(png),different=0,delta=0;
+                for(let i=0;i<a.length;i+=4){
+                    let d=[0,1,2,3].map(x=>Math.abs(a[i+x]-b[i+x]));
+                    delta+=d.reduce((x,y)=>x+y,0);
+                    if(Math.max(...d)>8)different++;
+                }
+                results.push({size:n,width:png.naturalWidth,height:png.naturalHeight,ratio:different/(n*n),mean:delta/a.length});
+            }
+            return results;
+        }""")
+        self.assertEqual([r["size"] for r in comparisons],[192,512])
+        for r in comparisons:
+            self.assertEqual((r["width"],r["height"]),(r["size"],r["size"]))
+            # Small platform-dependent antialiasing differences are permitted.
+            self.assertLess(r["ratio"],.025,r)
+            self.assertLess(r["mean"],3,r)
+
     def test_guide_header_compact(self):
         for width, theme in ((320,"light"),(390,"light"),(390,"dark"),(1366,"light"),(1366,"dark")):
             with self.subTest(width=width,theme=theme):

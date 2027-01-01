@@ -37,6 +37,20 @@ class AtlasFamilyTests(unittest.TestCase):
         self.assertEqual(svg.find('{http://www.w3.org/2000/svg}rect').attrib['fill'], '#c2410c')
         self.assertEqual((ROOT/'index.html').read_text(encoding='utf8').count('href="./favicon.svg"'), 1)
 
+    def test_manifest_brand_icon_dimensions(self):
+        import json
+        import struct
+        manifest=json.loads((ROOT/'manifest.json').read_text(encoding='utf8'))
+        self.assertEqual([(i['src'],i['sizes'],i['type']) for i in manifest['icons']], [
+            ('ikon-192.png','192x192','image/png'),
+            ('ikon-512.png','512x512','image/png'),
+        ])
+        for n in (192,512):
+            png=(ROOT/f'ikon-{n}.png').read_bytes()
+            self.assertEqual(png[:8],bytes.fromhex('89504e470d0a1a0a'))
+            self.assertEqual(struct.unpack('>II',png[16:24]),(n,n))
+        self.assertIn('src="ikon-192.png"',(ROOT/'index.html').read_text(encoding='utf8'))
+
     def test_favicon_preserves_unicode_head(self):
         from tempfile import TemporaryDirectory
         from site_derle import _favicon_ekle
