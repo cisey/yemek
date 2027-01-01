@@ -253,23 +253,26 @@ def _proje_alt_bilgisi(hedef):
         if footer_basi < 0:
             footer_sonu = -1
         footer = onceki[footer_basi:footer_sonu] if footer_basi >= 0 else ""
-        baglantilar = []
-        for adres, etiket in ((projeler, "Tüm projeler"), (depo, "GitHub")):
-            if f'href="{adres}"' not in footer and f"href='{adres}'" not in footer:
-                baglantilar.append(
-                    f'<a href="{adres}" style="color:inherit;text-decoration:underline;text-underline-offset:.15em">{etiket}</a>'
-                )
-        if not baglantilar:
+        gizlilik = os.path.relpath(hedef / "gizlilik.html", yol.parent).replace(os.sep, "/")
+        kaynaklar = depo + "/blob/main/README.md#tr"
+        def var_mi(adres):
+            return f'href="{adres}"' in footer or f"href='{adres}'" in footer
+        def link(adres, etiket):
+            return f'<a href="{adres}" style="color:inherit;text-decoration:underline;text-underline-offset:.15em">{etiket}</a>'
+        baglantilar = [link(adres, etiket) for adres, etiket in (
+            (kaynaklar, "Kaynaklar ve lisanslar"), (gizlilik, "Gizlilik"), (depo, "GitHub")
+        ) if not var_mi(adres) and not var_mi("./" + adres)]
+        satirlar = []
+        if baglantilar:
+            satirlar.append(' <span aria-hidden="true">·</span> '.join(baglantilar))
+        if not var_mi(projeler):
+            satirlar.append('Projeler: ' + link(projeler, "Cisey.github.io"))
+        if not satirlar:
             continue
-        ayirac = ' <span aria-hidden="true">·</span> '
-        satir = (
-            '<p data-atlas-footer-links style="margin:.65rem 0 0;padding:0 12px .35rem;'
-            'line-height:1.6;text-align:center;font-size:.82rem">'
-            + ayirac.join(baglantilar) + "</p>"
-        )
+        satir = "".join(f'<p{" data-atlas-footer-links" if i == 0 else ""} style="margin:3px 0;padding:0 12px;line-height:1.6;text-align:center;font-size:.78rem">{icerik}</p>' for i, icerik in enumerate(satirlar))
         nokta = footer_sonu if footer_basi >= 0 else govde_sonu
         if footer_basi < 0:
-            satir = "<footer>" + satir + "</footer>"
+            satir = '<footer class="source-footer">' + satir + "</footer>"
         yol.write_text(onceki[:nokta] + "\n" + satir + "\n" + onceki[nokta:], encoding="utf-8")
 
 
