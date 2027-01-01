@@ -93,7 +93,7 @@ h2 {font-size:16px;line-height:1.35;font-weight:700;letter-spacing:0;text-transf
 .source-footer .personal-site{color:var(--atlas-accent);font-weight:600}
 .source-footer a:focus-visible{outline:2px solid var(--atlas-accent);outline-offset:2px}
 .source-footer .layout-switch{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin-top:8px}
-.source-footer .layout-switch button{display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:44px;padding:4px 12px;border:1px solid var(--atlas-line);background:var(--atlas-panel);color:var(--atlas-muted);font-size:.8rem;line-height:1.6;border-radius:7px;font-weight:700}
+.source-footer .layout-switch button{display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:44px;padding:4px 12px;border:1px solid var(--atlas-line);background:var(--atlas-panel);color:var(--atlas-muted);font-size:.8rem;line-height:1.6;border-radius:10px;font-weight:700}
 .source-footer .layout-switch button[aria-pressed="true"]{color:var(--atlas-accent);background:var(--atlas-accent-soft);border-color:var(--atlas-accent)}
 
 /* Identical compact brand bar on all subpages; page navigation stays separate. */

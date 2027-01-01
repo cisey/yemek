@@ -121,6 +121,7 @@ class BrowserAudit(unittest.TestCase):
                         self.assertEqual(len(layout[1].split()),2)
                     self.assertEqual(self.page.locator("footer.source-footer #ekleBtn").count(),0)
                     self.assertEqual(self.page.locator("#mcek #ekleBtn").count(),1)
+                    self.assertEqual(self.page.locator("footer.source-footer .layout-switch button").evaluate_all("(es)=>es.map(e=>getComputedStyle(e).borderRadius)"),["10px","10px"])
                     result=self.page.locator("footer.source-footer").evaluate("""e=>{const f=getComputedStyle(e),p=getComputedStyle(e.querySelector('p')),a=getComputedStyle(e.querySelector('a'));return [f.fontFamily,f.fontSize,f.lineHeight,f.textAlign,f.padding,f.margin,p.textAlign,p.margin,p.fontSize,a.fontSize]}""")
                     self.assertEqual(result,['system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif','11.84px','18.944px','center','14px 0px 4px','22px 0px 4px','center','3px 0px','11.84px','11.84px'])
                     for href in ("https://project-osrm.org/","https://www.openstreetmap.org/copyright","gizlilik.html","https://github.com/cisey/yemek","https://cisey.github.io/","https://github.com/cisey/local-radar"):
