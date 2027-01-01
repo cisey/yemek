@@ -185,20 +185,18 @@ mq.addEventListener('change',()=>{if(choice==='auto')apply()});apply();
 <style>
 .atlas-home-header{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;padding:4px;margin-bottom:8px;border:1px solid var(--card-border);border-radius:12px;background:var(--card-bg);min-height:48px}
 .atlas-home-header h1{flex:1;min-width:0;font-size:18px;font-weight:700;line-height:1.25;white-space:nowrap;margin:0}
-.atlas-home-header .radar-icon{width:28px;height:28px;border:0;border-radius:8px;background:transparent}
 .atlas-home-header #menuBtn,.atlas-home-header #temaBtn{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--text-main)}
 .atlas-home-header svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .atlas-home-header .home-theme-moon{display:none}
 html[data-tema="light"] .atlas-home-header .home-theme-sun{display:none}
 html[data-tema="light"] .atlas-home-header .home-theme-moon{display:block}
-.install-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin:10px auto 0;padding:6px 14px;border:1px solid var(--card-border);border-radius:10px;background:var(--card-bg);color:var(--text-main);font:inherit;font-weight:600;cursor:pointer}
+.install-action{display:flex;align-items:center;justify-content:center;min-height:44px;width:100%;margin:8px 0 0;padding:8px 10px;border:1px solid var(--card-border);border-radius:10px;background:var(--card-bg);color:var(--text-main);font:inherit;font-weight:600;cursor:pointer}
 </style>
 </head>
 <body>
   <div class="container">
     <header class="top atlas-home-header">
       <button type="button" class="menu-btn" id="menuBtn" aria-label="Menüyü aç"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-      <div class="radar-icon"><img src="ikon-192.png" alt="" width="28" height="28"></div>
       <h1>Lezzet Atlası</h1>
       <button type="button" class="tema-btn" id="temaBtn" aria-label="Temayı değiştir">
         <svg class="home-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
@@ -234,7 +232,6 @@ html[data-tema="light"] .atlas-home-header .home-theme-moon{display:block}
       <p><a href="puanlama.html">Sıralamalar nasıl hesaplanıyor?</a> · Program kodu: <a href="https://github.com/cisey/local-radar">Local Radar</a></p>
       <p data-atlas-footer-links>Projeler: <a class="personal-site" href="https://cisey.github.io/">Cisey.github.io</a></p>
       <div class="layout-switch" role="group" aria-label="Görünüm"><button type="button" data-choice="mobile" aria-pressed="false">Mobil</button><span aria-hidden="true">·</span><button type="button" data-choice="desktop" aria-pressed="false">Masaüstü</button></div>
-      <button type="button" class="install-action" id="ekleBtn" style="display:none">📲 Ana ekrana ekle</button>
     </footer>
   </div>
 
@@ -577,17 +574,18 @@ html[data-tema="light"] .atlas-home-header .home-theme-moon{display:block}
   yaz();
 })();
 </script>
+
+<div id="mperde"></div>
+<nav id="mcek"><h3 style="display:flex;align-items:center;justify-content:space-between">Lezzet Atlası<button aria-label="Menüyü kapat" onclick="document.getElementById('mperde').click()" style="background:none;border:0;color:inherit;font-size:26px;line-height:1;padding:2px 8px;cursor:pointer">×</button></h3><button type="button" class="install-action" id="ekleBtn" style="display:none">Ana ekrana ekle</button></nav>
+<script>(function(){var d=document.body,c=function(){d.classList.remove("macik")};document.getElementById("menuBtn").onclick=function(){d.classList.add("macik")};document.getElementById("mperde").onclick=c;document.addEventListener("keydown",function(e){if(e.key==="Escape")c()});var mc=document.getElementById("mcek"),sx=null,dx=0;mc.addEventListener("touchstart",function(e){sx=e.touches[0].clientX;dx=0;mc.style.transition="none"},{passive:true});mc.addEventListener("touchmove",function(e){if(sx===null)return;dx=Math.min(0,e.touches[0].clientX-sx);mc.style.transform="translateX("+dx+"px)"},{passive:true});mc.addEventListener("touchend",function(){if(sx===null)return;mc.style.transition="";mc.style.transform="";if(dx<-60)c();sx=null});document.getElementById("mcek").addEventListener("click",function(e){if(e.target.tagName=="A")c()})})();</script>
 <script>(function(){var b=document.getElementById('ekleBtn'),dp=null;if(!b)return;
 if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js')}catch(e){}}
 b.style.display='';window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
 window.addEventListener('appinstalled',function(){b.style.display='none'});
-b.onclick=function(){if(dp){dp.prompt();dp.userChoice.finally(function(){dp=null});return}
+b.onclick=function(){document.body.classList.remove('macik');if(dp){dp.prompt();dp.userChoice.finally(function(){dp=null});return}
  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
  toast(ios?'Safari\'de alttaki Paylaş (kare ve ok) simgesine dokun, sonra "Ana Ekrana Ekle"yi seç.':'Tarayıcı menüsünü (⋮) aç, "Ana ekrana ekle" ya da "Uygulamayı yükle"yi seç.')}})();</script>
-<div id="mperde"></div>
-<nav id="mcek"><h3 style="display:flex;align-items:center;justify-content:space-between">Lezzet Atlası<button aria-label="Menüyü kapat" onclick="document.getElementById('mperde').click()" style="background:none;border:0;color:inherit;font-size:26px;line-height:1;padding:2px 8px;cursor:pointer">×</button></h3></nav>
-<script>(function(){var d=document.body,c=function(){d.classList.remove("macik")};document.getElementById("menuBtn").onclick=function(){d.classList.add("macik")};document.getElementById("mperde").onclick=c;document.addEventListener("keydown",function(e){if(e.key==="Escape")c()});var mc=document.getElementById("mcek"),sx=null,dx=0;mc.addEventListener("touchstart",function(e){sx=e.touches[0].clientX;dx=0;mc.style.transition="none"},{passive:true});mc.addEventListener("touchmove",function(e){if(sx===null)return;dx=Math.min(0,e.touches[0].clientX-sx);mc.style.transform="translateX("+dx+"px)"},{passive:true});mc.addEventListener("touchend",function(){if(sx===null)return;mc.style.transition="";mc.style.transform="";if(dx<-60)c();sx=null});document.getElementById("mcek").addEventListener("click",function(e){if(e.target.tagName=="A")c()})})();</script>
 <script>/*toast*/(function(){var t;window.toast=function(m,ms){var e=document.getElementById('toastKutu');if(!e){e=document.createElement('div');e.id='toastKutu';e.setAttribute('role','status');e.style.cssText='position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);max-width:88%;background:#1e293b;color:#f8fafc;border:1px solid rgba(148,163,184,.35);padding:12px 16px;border-radius:14px;font:600 13.5px/1.4 system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.45);opacity:0;transition:.25s;z-index:99;pointer-events:none;text-align:center';document.body.appendChild(e)}e.textContent=m;e.style.opacity=1;e.style.transform='translate(-50%,0)';clearTimeout(t);t=setTimeout(function(){e.style.opacity=0;e.style.transform='translate(-50%,20px)'},ms||4500)}})();</script>
 <script src="nav.js"></script></body>
 </html>

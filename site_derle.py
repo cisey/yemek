@@ -269,7 +269,7 @@ def _proje_alt_bilgisi(hedef):
             satirlar.append('Projeler: ' + link(projeler, "Cisey.github.io"))
         if not satirlar:
             continue
-        satir = "".join(f'<p{" data-atlas-footer-links" if i == 0 else ""} style="margin:3px 0;padding:0 12px;line-height:1.6;text-align:center;font-size:.78rem">{icerik}</p>' for i, icerik in enumerate(satirlar))
+        satir = "".join(f'<p{" data-atlas-footer-links" if i == 0 else ""} style="margin:3px 0;padding:0;line-height:1.6;text-align:center;font-size:.74rem">{icerik}</p>' for i, icerik in enumerate(satirlar))
         nokta = footer_sonu if footer_basi >= 0 else govde_sonu
         if footer_basi < 0:
             satir = '<footer class="source-footer">' + satir + "</footer>"

@@ -109,6 +109,8 @@ class BrowserAudit(unittest.TestCase):
                     head=self.page.locator("header.atlas-home-header")
                     self.assertEqual(head.count(),1)
                     self.assertEqual(head.locator("h1").inner_text(),"Lezzet Atlası")
+                    self.assertEqual(head.locator("img").count(),0)
+                    self.assertEqual(head.locator(":scope > *").count(),3)
                     self.assertEqual(head.locator("#temaBtn").inner_text().strip(),"")
                     sizes=head.locator("button").evaluate_all("(es)=>es.map(e=>[e.offsetWidth,e.offsetHeight])")
                     self.assertTrue(all(min(s)>=44 for s in sizes),sizes)
@@ -117,7 +119,10 @@ class BrowserAudit(unittest.TestCase):
                     self.assertEqual(layout[0], "grid" if width==1366 else "block")
                     if width==1366:
                         self.assertEqual(len(layout[1].split()),2)
-                    self.assertEqual(self.page.locator("footer.source-footer #ekleBtn").count(),1)
+                    self.assertEqual(self.page.locator("footer.source-footer #ekleBtn").count(),0)
+                    self.assertEqual(self.page.locator("#mcek #ekleBtn").count(),1)
+                    result=self.page.locator("footer.source-footer").evaluate("""e=>{const f=getComputedStyle(e),p=getComputedStyle(e.querySelector('p')),a=getComputedStyle(e.querySelector('a'));return [f.fontFamily,f.fontSize,f.lineHeight,f.textAlign,f.padding,f.margin,p.textAlign,p.margin,p.fontSize,a.fontSize]}""")
+                    self.assertEqual(result,['system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif','11.84px','18.944px','center','14px 0px 4px','22px 0px 4px','center','3px 0px','11.84px','11.84px'])
                     for href in ("https://project-osrm.org/","https://www.openstreetmap.org/copyright","gizlilik.html","https://github.com/cisey/yemek","https://cisey.github.io/","puanlama.html"):
                         self.assertEqual(self.page.locator(f'footer.source-footer a[href="{href}"]').count(),1,href)
         self.go("kesfet.html")
@@ -132,9 +137,11 @@ class BrowserAudit(unittest.TestCase):
         self.assertTrue(self.page.locator(".home-theme-sun").is_visible())
         self.go("index.html")
         self.assertEqual(self.page.locator("html").get_attribute("data-tema"),"dark")
+        self.page.locator("#menuBtn").click()
         self.page.locator("#ekleBtn").click()
         self.assertTrue(self.page.locator("#toastKutu").is_visible())
         self.page.evaluate("""()=>{window.installPromptCalls=0;let e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>window.installPromptCalls++;e.userChoice=Promise.resolve({outcome:'dismissed'});window.dispatchEvent(e)}""")
+        self.page.locator("#menuBtn").click()
         self.page.locator("#ekleBtn").click()
         self.assertEqual(self.page.evaluate("window.installPromptCalls"),1)
         self.page.evaluate("window.dispatchEvent(new Event('appinstalled'))")
@@ -150,9 +157,6 @@ class BrowserAudit(unittest.TestCase):
 
     def test_brand_png_icons_match_favicon(self):
         self.go("index.html")
-        logo=self.page.locator(".radar-icon img")
-        self.assertEqual(logo.evaluate("(e)=>e.src"),self.base+"ikon-192.png")
-        self.page.wait_for_function("document.querySelector('.radar-icon img').naturalWidth===192")
         comparisons=self.page.evaluate("""async()=>{
             let manifest=await (await fetch('manifest.json')).json();
             async function load(src){let image=new Image();image.src=src;await image.decode();return image;}
