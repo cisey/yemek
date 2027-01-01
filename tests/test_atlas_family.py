@@ -49,7 +49,7 @@ class AtlasFamilyTests(unittest.TestCase):
             png=(ROOT/f'ikon-{n}.png').read_bytes()
             self.assertEqual(png[:8],bytes.fromhex('89504e470d0a1a0a'))
             self.assertEqual(struct.unpack('>II',png[16:24]),(n,n))
-        self.assertIn('src="ikon-192.png"',(ROOT/'index.html').read_text(encoding='utf8'))
+        self.assertIn('href="ikon-192.png"',(ROOT/'index.html').read_text(encoding='utf8'))
 
     def test_favicon_preserves_unicode_head(self):
         from tempfile import TemporaryDirectory

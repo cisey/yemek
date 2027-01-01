@@ -185,7 +185,6 @@ mq.addEventListener('change',()=>{if(choice==='auto')apply()});apply();
 <style>
 .atlas-home-header{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;padding:4px;margin-bottom:8px;border:1px solid var(--card-border);border-radius:12px;background:var(--card-bg);min-height:48px}
 .atlas-home-header h1{flex:1;min-width:0;font-size:18px;font-weight:700;line-height:1.25;white-space:nowrap;margin:0}
-.atlas-home-header .radar-icon{width:28px;height:28px;border:0;border-radius:8px;background:transparent}
 .atlas-home-header #menuBtn,.atlas-home-header #temaBtn{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--text-main)}
 .atlas-home-header svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .atlas-home-header .home-theme-moon{display:none}
@@ -198,7 +197,6 @@ html[data-tema="light"] .atlas-home-header .home-theme-moon{display:block}
   <div class="container">
     <header class="top atlas-home-header">
       <button type="button" class="menu-btn" id="menuBtn" aria-label="Menüyü aç"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-      <div class="radar-icon"><img src="ikon-192.png" alt="" width="28" height="28"></div>
       <h1>Lezzet Atlası</h1>
       <button type="button" class="tema-btn" id="temaBtn" aria-label="Temayı değiştir">
         <svg class="home-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
