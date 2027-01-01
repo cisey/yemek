@@ -354,6 +354,14 @@ def guvenli_yaz(yol, icerik):
     os.replace(tmp, yol)
 
 
+def script_json(veri, **kwargs):
+    """Serialize JSON safely inside HTML script elements, including mixed-case end tags."""
+    metin = json.dumps(veri, **kwargs)
+    return (metin.replace("<", r"\u003c").replace(">", r"\u003e")
+            .replace("&", r"\u0026").replace(chr(0x2028), r"\u2028")
+            .replace(chr(0x2029), r"\u2029"))
+
+
 def guvenli_json_yaz(yol, veri, indent=None):
     if indent is None:
         metin = json.dumps(veri, ensure_ascii=False, separators=(",", ":"))

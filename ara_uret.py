@@ -1,4 +1,5 @@
 """Türkiye geneli arama -> ara.html + ara_veri.json. Repo kökünden: python3 ara_uret.py"""
+from ortak import script_json
 import re,json,os
 from collections import defaultdict
 from ortak import C, HARIC, gtag_oku, guvenli_json_yaz, guvenli_yaz, illeri_oku, kara, temiz
@@ -126,7 +127,7 @@ function ciz(){var t=R.length;$('say').textContent=t?(t.toLocaleString('tr-TR')+
 ara();
 })();
 '''
-S=S[:j0]+js.replace('__ARAMA_DIZINI__',json.dumps(arama_dizini,ensure_ascii=False).replace('</','<\\/'))+S[j1:]
+S=S[:j0]+js.replace('__ARAMA_DIZINI__',script_json(arama_dizini,ensure_ascii=False).replace('</','<\\/'))+S[j1:]
 gt=gtag_oku()
 guvenli_yaz('ara.html',S.replace('__GTAG__',gt).replace('__VERI__','{}'))
 print(len(A),'yer;',round(os.path.getsize('ara_veri.json')/1e6,1),'MB')

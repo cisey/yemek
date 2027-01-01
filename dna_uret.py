@@ -1,4 +1,5 @@
 """İllerin Lezzet DNA'sı -> dna.html. Repo kökünden: python3 dna_uret.py"""
+from ortak import script_json
 import re,json,collections,statistics
 from veri_kalite import kayit_puani
 from ortak import C, HARIC, gtag_oku, guvenli_yaz, illeri_oku, kara, temiz
@@ -46,7 +47,7 @@ for d in iller:
     if ic:en.append(['En çok mekanı olan ilçe',ic[0][0],f"{ic[0][1]:,} mekan".replace(',','.'),''])
     if d['f'] in psira:en.append(['Puan cömertliği',f"{psira[d['f']]}. sıra",f"Ortanca puan {str(d['p']).replace('.',',')} · {pn} il içinde",''])
     d['en']=en
-veri=json.dumps(dict(kats=kats,tr=dict(pay={k:round(100*trpay[k],1) for k in kats},p=round(trp,2),y=int(try_),n=N),iller=iller),ensure_ascii=False,separators=(',',':'))
+veri=script_json(dict(kats=kats,tr=dict(pay={k:round(100*trpay[k],1) for k in kats},p=round(trp,2),y=int(try_),n=N),iller=iller),ensure_ascii=False,separators=(',',':'))
 with open('ulusal_sablon.html',encoding='utf-8') as sablon:S=sablon.read()
 CSS='''.sec{display:flex;gap:8px;margin-bottom:12px}.kr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
 .kr a{color:var(--accent);text-decoration:none}.kr h2{font-size:16px;margin-bottom:4px}.ozet{font-size:13px;color:var(--soft);margin:4px 0 8px}.ozet b{color:var(--gold)}

@@ -1,4 +1,5 @@
 """Yürünebilir Lezzet Kümeleri -> kumeler.html. Repo kökünden: python3 kumeler_uret.py"""
+from ortak import script_json
 import re,json,collections,math,os
 from ortak import C, HARIC, gtag_oku, guvenli_yaz, illeri_oku, kara, marka, temiz
 R,MIN_N,MIN_KAT,MIN_P,MIN_Y=0.25,5,2,4.3,100       # yarıçap km, kümede en az mekan, en az kategori
@@ -69,7 +70,7 @@ sayac=collections.Counter();out=[]
 for k in kume:
     if sayac[k['il']]>=KOTA.get(k['il'],KOTA_D):continue
     sayac[k['il']]+=1;del k['puan'];out.append(k)
-veri=json.dumps(dict(kumeler=out),ensure_ascii=False,separators=(',',':'))
+veri=script_json(dict(kumeler=out),ensure_ascii=False,separators=(',',':'))
 S=open('ulusal_sablon.html',encoding='utf-8').read()
 S=re.sub(r'<div class="sek">.*?</div>\n','',S,flags=re.S)
 S=S.replace("Türkiye'nin En Popüler Yerleri · Local Radar","Yürünebilir Lezzet Kümeleri · Local Radar").replace("🏆 Türkiye'nin En Popüler Yerleri","🚶 Yürünebilir Lezzet Kümeleri")

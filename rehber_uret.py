@@ -1,3 +1,4 @@
+from ortak import script_json
 # -*- coding: utf-8 -*-
 """LocalRadar — `data/iller/*.json` (Şema v2) kaynağından bağımsız HTML derleyicisi.
 
@@ -216,7 +217,7 @@ def _rehber_seo_uret(dosya_adi, baslik, kisa_ad, temiz_veri):
             for i, x in enumerate(ilk10)
         ],
     }
-    return seo + '<!--ld--><script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script><!--/ld-->"
+    return seo + '<!--ld--><script type="application/ld+json">' + script_json(ld, ensure_ascii=False).replace("</", "<\\/") + "</script><!--/ld-->"
 
 
 def _populer_seo_uret(cikis_dosya, il_adi):
@@ -241,7 +242,7 @@ def rehber_html_uret(
         f'<a class="back" href="../il.html?il={quote(str(il_adi))}">← {html.escape(str(il_adi))}</a>'
         if il_adi else ""
     )
-    veri_json = json.dumps(temiz, ensure_ascii=False).replace("</", "<\\/")
+    veri_json = script_json(temiz, ensure_ascii=False).replace("</", "<\\/")
     return (
         _sablon_oku("rehber.html", sablon_klasoru)
         .replace("__BASLIK__", html.escape(str(baslik)))

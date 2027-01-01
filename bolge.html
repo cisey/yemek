@@ -352,7 +352,7 @@ function ciz() {
     p.setAttribute('d', d); p.setAttribute('fill-rule', 'evenodd');
     const bi = bolgeIdx[normalize(il)];
     p.setAttribute('class', 'b' + bi + (ilDosyalari[il] ? ' dolu' : ''));
-    p.innerHTML = '<title>' + il + '</title>';
+    const title = document.createElementNS('http://www.w3.org/2000/svg', 'title'); title.textContent = il; p.appendChild(title);
     p.addEventListener('click', () => { if (surukleme) return; ilTikla(il); });
     gIl.appendChild(p);
     const o = document.createElementNS(NS, 'path'); o.setAttribute('d', d); o.setAttribute('fill-rule', 'evenodd'); gOut.appendChild(o);
@@ -363,7 +363,7 @@ function ciz() {
     const dosya = ilceDosya[il + '|' + normalize(ilce)];
     const bi = bolgeIdx[normalize(il)];
     p.setAttribute('class', 'b' + bi + (dosya ? ' dolu' : ''));
-    p.innerHTML = '<title>' + (ilce === 'Merkez' ? il + ' Merkez' : ilce + ' (' + il + ')') + '</title>';
+    const title = document.createElementNS('http://www.w3.org/2000/svg', 'title'); title.textContent = ilce === 'Merkez' ? il + ' Merkez' : ilce + ' (' + il + ')'; p.appendChild(title);
     p.addEventListener('click', e => { if (surukleme) return; sec(il, ilce, p); });
     gIlce.appendChild(p);
     yollar.push({el: p, il, ilce});
@@ -414,9 +414,21 @@ function km(la1, lo1, la2, lo2) {
   return 2 * R * Math.asin(Math.sqrt(a));
 }
 const puanSayi = x => parseFloat(String(x.p).replace(',', '.')) || 0;
+function safeMapsUrl(value) {
+  if (typeof value !== 'string' || /[\u0000-\u0020\u007f]/.test(value)) return '';
+  try {
+    const u = new URL(value);
+    return u.protocol === 'https:' && u.hostname === 'www.google.com' &&
+      !u.username && !u.password && !u.port &&
+      (u.pathname === '/maps' || u.pathname.startsWith('/maps/')) ? u.href : '';
+  } catch (_) { return ''; }
+}
 function yerKarti(x, mesafe) {
-  return '<a class="yer" href="' + esc(x.l) + '" target="_blank" rel="noopener"><span><b>' + esc(x.n) + '</b><small>★ ' + esc(x.p) + ' · ' + x.y + ' yorum' + (x.t ? ' · ' + esc(x.t) : '') + '</small></span>' +
-    (mesafe != null ? '<span class="km">' + (mesafe < 1 ? Math.round(mesafe * 1000) + ' m' : mesafe.toFixed(1) + ' km') + '</span>' : '<span>↗</span>') + '</a>';
+  const href = safeMapsUrl(x.l);
+  const yorum = Number.isSafeInteger(x.y) && x.y >= 0 ? String(x.y) : '—';
+  const body = '<span><b>' + esc(x.n) + '</b><small>★ ' + esc(x.p) + ' · ' + yorum + ' yorum' + (x.t ? ' · ' + esc(x.t) : '') + '</small></span>' +
+    (mesafe != null && Number.isFinite(mesafe) ? '<span class="km">' + (mesafe < 1 ? Math.round(mesafe * 1000) + ' m' : mesafe.toFixed(1) + ' km') + '</span>' : href ? '<span>↗</span>' : '');
+  return href ? '<a class="yer" href="' + esc(href) + '" target="_blank" rel="noopener">' + body + '</a>' : '<div class="yer">' + body + '</div>';
 }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])); }
 
@@ -493,7 +505,7 @@ function panelAc(il, ilce) {
   if (v && v.tum) h += '<a class="tum" href="' + yolu(v.tum) + '">📚 ' + il + ' · Tüm İlçeler <span>→</span></a>';
   if (v && v.ilceler.length) {
     h += '<div class="et">' + il.toLocaleUpperCase('tr') + ' İLÇELERİ</div><div class="chips">' +
-      v.ilceler.map(x => '<a class="' + (ilce && normalize(x.label) === normalize(ilce) ? 'bu' : '') + '" href="' + yolu(x.dosya) + '">' + x.label + '</a>').join('') + '</div>';
+      v.ilceler.map(x => '<a class="' + (ilce && normalize(x.label) === normalize(ilce) ? 'bu' : '') + '" href="' + yolu(x.dosya) + '">' + esc(x.label) + '</a>').join('') + '</div>';
   } else if (!ilce) {
     h += '<p class="bilgi">Bu il için henüz rehber yok.</p>';
   }

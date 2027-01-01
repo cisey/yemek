@@ -1,4 +1,5 @@
 """İmza Lezzetler -> imza.html. Repo kökünden: python3 imza_uret.py"""
+from ortak import script_json
 import re,json,collections,os
 from veri_kalite import kayit_puani
 from ortak import C, HARIC, USTA_DIGER as DIGER, USTA_GR, gtag_oku, guvenli_yaz, illeri_oku, kara, marka, temiz
@@ -47,7 +48,7 @@ for a in sorted(tot):
     o.sort(key=lambda d:-d['e']);iller[a]=dict(n=tot[a],i=o[:3])
     for d in o:yemek[d['k']].append(dict(il=a,e=d['e'],n=d['n'],m=d['m'][:1]))
 yem={k:sorted(v,key=lambda d:-d['e'])[:10] for k,v in yemek.items()}
-veri=json.dumps(dict(iller=iller,yemek=yem),ensure_ascii=False,separators=(',',':'))
+veri=script_json(dict(iller=iller,yemek=yem),ensure_ascii=False,separators=(',',':'))
 S=open('ulusal_sablon.html',encoding='utf-8').read()
 S=re.sub(r'<div class="sek">.*?</div>\n','',S,flags=re.S)
 S=S.replace("Türkiye'nin En Popüler Yerleri · Local Radar","İmza Lezzetler · Local Radar").replace("🏆 Türkiye'nin En Popüler Yerleri","🍢 İmza Lezzetler")
