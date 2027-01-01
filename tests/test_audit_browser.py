@@ -59,7 +59,7 @@ class BrowserAudit(unittest.TestCase):
         self.ctx.route("**/*", route)
         self.page.add_init_script("""window.gpsCalls=0;window.gpsPending=[];
             Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(a,b,o){window.gpsCalls++;window.gpsPending.push([a,b,o]);}}});
-            try{localStorage.setItem('gezi_durum',JSON.stringify({synthetic_fixture:'fav'}))}catch(e){}
+            try{if(!localStorage.getItem('gezi_durum'))localStorage.setItem('gezi_durum',JSON.stringify({synthetic_fixture:'fav'}))}catch(e){}
         """)
     def tearDown(self):
         self.ctx.close()
@@ -290,6 +290,33 @@ class BrowserAudit(unittest.TestCase):
             self.assertEqual(len(page.locator("#cards").evaluate("(e)=>getComputedStyle(e).gridTemplateColumns").split()),1)
         finally:
             context.close()
+
+    def test_brand_title_links_to_canonical_home(self):
+        paths=("index.html","kesfet.html","il.html?il=Sakarya","ulusal.html","populer/Sakarya.html","rehberler/Sapanca.html","ara.html","yakinimda.html","mahalle.html","harita.html","mekanlar.html","gizlilik.html","404.html","yol.html","kumeler.html","gizli.html","ustalar.html","imza.html","dna.html","enler.html","ilce.html","bolge.html","puanlama.html")
+        for width in (390,1366):
+            for theme in ("light","dark"):
+                self.page.set_viewport_size({"width":width,"height":844})
+                for path in paths:
+                    with self.subTest(width=width,theme=theme,path=path):
+                        self.go(path)
+                        self.page.evaluate("(t)=>{localStorage.setItem('tema',t);localStorage.setItem('lezzet-atlasi-layout-v1','mobile')}",theme)
+                        title=self.page.locator(".atlas-home-header .atlas-brand-home")
+                        self.assertEqual(title.count(),1)
+                        self.assertEqual(title.inner_text(),"Lezzet Atlası")
+                        self.assertEqual(title.evaluate("(e)=>e.href"),self.base)
+                        style=title.evaluate("(e)=>{let s=getComputedStyle(e);return [s.fontSize,s.fontWeight,s.textDecorationLine,e.offsetHeight]}")
+                        self.assertEqual(style[:3],["17px","700","none"])
+                        self.assertGreaterEqual(style[3],44)
+                        sentinel=f"fav-preserved-{width}-{theme}-{path}"
+                        self.page.evaluate("(v)=>localStorage.setItem('gezi_durum',JSON.stringify({synthetic_fixture:v}))",sentinel)
+                        title.focus()
+                        self.assertTrue(title.evaluate("(e)=>e===document.activeElement"))
+                        title.press("Enter")
+                        self.page.wait_for_url(self.base)
+                        self.page.wait_for_selector("header.atlas-home-header h1")
+                        self.assertEqual(self.page.locator("html").get_attribute("data-tema"),theme)
+                        self.assertEqual(self.page.evaluate("localStorage.getItem('lezzet-atlasi-layout-v1')"),"mobile")
+                        self.assertEqual(self.page.evaluate("JSON.parse(localStorage.getItem('gezi_durum')).synthetic_fixture"),sentinel)
 
     def test_cards_secondary_navigation_alignment_and_links(self):
         for width in (390,768,1366,1920):
