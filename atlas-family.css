@@ -107,6 +107,8 @@ html[data-tema="light"] .lr-brand-header .home-theme-sun{display:none}
 html[data-tema="light"] .lr-brand-header .home-theme-moon{display:block}
 .lr-page-links{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
 .lr-page-links a{min-height:44px}
+.lr-page-links a.lr-nav-btn{min-width:44px;justify-content:center}
+.lr-page-links{padding-inline:0}
 #lrCek .install-action{display:flex;align-items:center;justify-content:center;min-height:44px;width:100%;margin:8px 0 0;padding:8px 10px;border:1px solid var(--atlas-line);border-radius:10px;background:var(--atlas-panel);color:var(--atlas-ink);font:inherit;font-weight:600;cursor:pointer}
 #lrCek .install-action[hidden]{display:none}
 .lr-install-status{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:88%;z-index:1100;background:var(--atlas-panel);color:var(--atlas-ink);border:1px solid var(--atlas-line);border-radius:14px;padding:12px 16px;text-align:center}
@@ -119,8 +121,8 @@ body.lr-error-page>div:first-child{width:100%;max-width:680px;margin:0 auto}
 
 /* Align only the brand bar with the homepage at every responsive width.
    The existing page-specific content wrapper keeps its original width. */
-.lr-brand-header,.source-footer.lr-sub-footer{box-sizing:border-box;position:relative;left:50%;transform:translateX(-50%);width:min(calc(100vw - 32px),548px);max-width:none;margin-inline:0}
-@media(min-width:860px){html:not([data-lr-layout="mobile"]) .lr-brand-header,html:not([data-lr-layout="mobile"]) .source-footer.lr-sub-footer{width:min(calc(100vw - 64px),1336px)}}
+.lr-brand-header,.source-footer.lr-sub-footer,.lr-page-links{box-sizing:border-box;position:relative;left:50%;transform:translateX(-50%);width:min(calc(100vw - 32px),548px);max-width:none;margin-inline:0}
+@media(min-width:860px){html:not([data-lr-layout="mobile"]) .lr-brand-header,html:not([data-lr-layout="mobile"]) .source-footer.lr-sub-footer,html:not([data-lr-layout="mobile"]) .lr-page-links{width:min(calc(100vw - 64px),1336px)}}
 html[data-lr-layout-choice="mobile"] body>.wrap,
 html[data-lr-layout-choice="mobile"] body>.kap,
 html[data-lr-layout-choice="mobile"] body>.w,

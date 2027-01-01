@@ -214,6 +214,11 @@ class BrowserAudit(unittest.TestCase):
                     expected=min(width-64,1336) if width>=860 else min(width-32,548)
                     self.assertAlmostEqual(geom[1],expected,delta=1)
                     self.assertAlmostEqual(geom[0],(width-expected)/2,delta=1)
+                    nav_geom=self.page.locator(".lr-page-links").evaluate("""e=>{const r=e.getBoundingClientRect(),links=[...e.querySelectorAll('a')].filter(a=>a.getClientRects().length).map(a=>{const v=a.getBoundingClientRect();return [v.x,v.right]});return [r.x,r.width,r.right,links]}""")
+                    self.assertAlmostEqual(nav_geom[0],geom[0],delta=1)
+                    self.assertAlmostEqual(nav_geom[1],geom[1],delta=1)
+                    self.assertTrue(nav_geom[3],nav_geom)
+                    self.assertTrue(all(x>=nav_geom[0]-1 and right<=nav_geom[2]+1 for x,right in nav_geom[3]),nav_geom)
                     footer_geom=self.page.locator("footer.source-footer").evaluate("""e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return [r.x,r.width,s.textAlign,s.fontSize,s.lineHeight]}""")
                     self.assertAlmostEqual(footer_geom[0],(width-expected)/2,delta=1)
                     self.assertAlmostEqual(footer_geom[1],expected,delta=1)
@@ -285,6 +290,23 @@ class BrowserAudit(unittest.TestCase):
             self.assertEqual(len(page.locator("#cards").evaluate("(e)=>getComputedStyle(e).gridTemplateColumns").split()),1)
         finally:
             context.close()
+
+    def test_cards_secondary_navigation_alignment_and_links(self):
+        for width in (390,768,1366,1920):
+            for theme in ("light","dark"):
+                self.page.set_viewport_size({"width":width,"height":900})
+                self.go("mekanlar.html")
+                self.page.evaluate("(t)=>{localStorage.setItem('tema',t);document.documentElement.dataset.tema=t}",theme)
+                measurements=self.page.evaluate("""()=>{let h=document.querySelector('.lr-brand-header').getBoundingClientRect(),n=document.querySelector('.lr-page-links').getBoundingClientRect(),a=document.querySelector('.lr-page-links .back-btn').getBoundingClientRect(),b=document.querySelector('.lr-page-links a[aria-label="Türkiye geneli arama"]').getBoundingClientRect();return [h.x,h.right,n.x,n.right,a.x,b.right]}""")
+                self.assertEqual(measurements[0],measurements[2])
+                self.assertEqual(measurements[1],measurements[3])
+                self.assertEqual(measurements[0],measurements[4])
+                self.assertEqual(measurements[1],measurements[5])
+        self.page.locator('.lr-page-links .back-btn').click()
+        self.assertTrue(self.page.url.endswith('/'))
+        self.go("mekanlar.html")
+        self.page.locator('.lr-page-links a[aria-label="Türkiye geneli arama"]').click()
+        self.assertTrue(self.page.url.endswith('/ara.html'))
 
     def test_scoring_desktop_header_footer(self):
         for width in (1366,1920):
