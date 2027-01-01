@@ -327,6 +327,17 @@ def _surumlu_stil(hedef):
             yol.write_text(new, encoding="utf-8")
 
 
+def _surumlu_nav(hedef):
+    """Give shared navigation JavaScript the same content-hash cache isolation."""
+    version = hashlib.sha256((hedef / "nav.js").read_bytes()).hexdigest()[:12]
+    pattern = re.compile(r'(<script\b[^>]*\bsrc=")((?:\.\.?/)*nav\.js)(?:\?v=[0-9a-f]+)?(?=")', re.I)
+    for yol in hedef.rglob("*.html"):
+        old = yol.read_text(encoding="utf-8")
+        new = pattern.sub(lambda m: m[1] + m[2] + "?v=" + version, old)
+        if new != old:
+            yol.write_text(new, encoding="utf-8")
+
+
 def _paketle(hedef):
     hedef.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".localradar-", dir=hedef.parent) as gecici:
@@ -351,6 +362,7 @@ def _paketle(hedef):
         _favicon_ekle(paket)
         _ortak_gezinme(paket)
         _surumlu_stil(paket)
+        _surumlu_nav(paket)
         (paket / ".nojekyll").touch()
         (paket / PAKET_ISARETI).write_text(PAKET_KIMLIGI, encoding="utf-8")
         sayilar = site_dogrula(paket)

@@ -5,6 +5,8 @@
   var sayfa = path.split('/').pop() || 'index.html';
   var isHome = !alt && (sayfa === '' || sayfa === 'index.html');
   var isAra = !alt && sayfa === 'ara.html';
+  var isGuideFamily = alt || sayfa === 'il.html';
+  var isPopularGuide = /\/populer\//i.test(path);
 
   // --- Ortak CSS (menü çekmecesi, üst düğmeler, yukarı çık) ---
   var css = [
@@ -124,7 +126,18 @@
     } else {
       document.body.prepend(brandBar);
     }
-    if (!isAra && !isHome) {
+    // A canonical Atlas title already returns home. Remove redundant guide navigation,
+    // but retain a popular page's unique detailed-guide link and the actual page controls.
+    if (isGuideFamily && hedefBar) {
+      hedefBar.querySelectorAll('a').forEach(function(link) {
+        if (!isPopularGuide || !/\/rehberler\//i.test(link.pathname)) link.remove();
+      });
+      if (!hedefBar.querySelector('a')) {
+        hedefBar.hidden = true;
+        hedefBar.style.setProperty('display','none','important');
+      }
+    }
+    if (!isAra && !isHome && !isGuideFamily) {
       var araBtn = document.createElement('a');
       araBtn.className = 'lr-nav-btn';
       araBtn.href = P + 'ara.html';

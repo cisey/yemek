@@ -219,11 +219,15 @@ class BrowserAudit(unittest.TestCase):
                     expected=min(width-64,1336) if width>=860 else min(width-32,548)
                     self.assertAlmostEqual(geom[1],expected,delta=1)
                     self.assertAlmostEqual(geom[0],(width-expected)/2,delta=1)
-                    nav_geom=self.page.locator(".lr-page-links").evaluate("""e=>{const r=e.getBoundingClientRect(),links=[...e.querySelectorAll('a')].filter(a=>a.getClientRects().length).map(a=>{const v=a.getBoundingClientRect();return [v.x,v.right]});return [r.x,r.width,r.right,links]}""")
-                    self.assertAlmostEqual(nav_geom[0],geom[0],delta=1)
-                    self.assertAlmostEqual(nav_geom[1],geom[1],delta=1)
-                    self.assertTrue(nav_geom[3],nav_geom)
-                    self.assertTrue(all(x>=nav_geom[0]-1 and right<=nav_geom[2]+1 for x,right in nav_geom[3]),nav_geom)
+                    if path.startswith(("il.html","rehberler/")):
+                        self.assertFalse(self.page.locator(".lr-page-links").is_visible())
+                        self.assertEqual(self.page.locator(".lr-page-links a").count(),0)
+                    else:
+                        nav_geom=self.page.locator(".lr-page-links").evaluate("""e=>{const r=e.getBoundingClientRect(),links=[...e.querySelectorAll('a')].filter(a=>a.getClientRects().length).map(a=>{const v=a.getBoundingClientRect();return [v.x,v.right]});return [r.x,r.width,r.right,links]}""")
+                        self.assertAlmostEqual(nav_geom[0],geom[0],delta=1)
+                        self.assertAlmostEqual(nav_geom[1],geom[1],delta=1)
+                        self.assertTrue(nav_geom[3],nav_geom)
+                        self.assertTrue(all(x>=nav_geom[0]-1 and right<=nav_geom[2]+1 for x,right in nav_geom[3]),nav_geom)
                     footer_geom=self.page.locator("footer.source-footer").evaluate("""e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return [r.x,r.width,s.textAlign,s.fontSize,s.lineHeight]}""")
                     self.assertAlmostEqual(footer_geom[0],(width-expected)/2,delta=1)
                     self.assertAlmostEqual(footer_geom[1],expected,delta=1)
@@ -348,6 +352,36 @@ class BrowserAudit(unittest.TestCase):
                         self.assertEqual(self.page.evaluate("localStorage.getItem('lezzet-atlasi-layout-v1')"),"mobile")
                         self.assertEqual(self.page.evaluate("JSON.parse(localStorage.getItem('gezi_durum')).synthetic_fixture"),sentinel)
 
+    def test_redundant_guide_navigation_removed(self):
+        for width in (390,1366):
+            for theme in ("light","dark"):
+                self.page.set_viewport_size({"width":width,"height":844})
+                for path in ("il.html?il=Gaziantep","rehberler/Nizip.html","rehberler/Gaziantep-Tum-Ilceler.html","populer/Gaziantep.html"):
+                    self.go(path)
+                    self.page.evaluate("(t)=>{localStorage.setItem('tema',t);document.documentElement.dataset.tema=t}",theme)
+                    row=self.page.locator(".lr-page-links")
+                    if path.startswith("populer/"):
+                        self.assertEqual(row.locator("a").count(),1)
+                        self.assertIn("/rehberler/",row.locator("a").evaluate("(e)=>e.href"))
+                    else:
+                        self.assertFalse(row.is_visible())
+                        self.assertEqual(row.locator("a").count(),0)
+                        self.assertEqual(row.evaluate("(e)=>e.offsetHeight"),0)
+                    if path.startswith("rehberler/"):
+                        self.assertTrue(self.page.locator("#q").is_visible())
+                        self.assertTrue(self.page.locator("#fdr").is_visible())
+                        self.assertGreater(self.page.locator("#list .row").count(),0)
+                    if path.startswith("il.html"):
+                        self.assertTrue(self.page.locator("#ilsec").is_visible())
+                    self.assertEqual(self.page.locator(".atlas-brand-home").evaluate("(e)=>e.href"),self.base)
+        self.go("mekanlar.html")
+        self.assertTrue(self.page.locator(".lr-page-links .back-btn").is_visible())
+        self.assertTrue(self.page.locator(".lr-page-links a[aria-label='Türkiye geneli arama']").is_visible())
+        self.go("yakinimda.html?il=Adana")
+        self.assertTrue(self.page.locator("#haritaPill").is_visible())
+        self.go("ara.html")
+        self.assertTrue(self.page.locator("#q").is_visible())
+
     def test_cards_secondary_navigation_alignment_and_links(self):
         for width in (390,768,1366,1920):
             for theme in ("light","dark"):
@@ -390,7 +424,8 @@ class BrowserAudit(unittest.TestCase):
                 self.assertEqual(len(controls),2)
                 self.assertTrue(all(c["w"]>=44 and c["h"]>=44 for c in controls),controls)
                 self.assertEqual(self.page.locator('.lr-brand-header .lr-brand-title').inner_text(),'Lezzet Atlası')
-                self.assertEqual(self.page.locator('.lr-page-links > a').count(),3)
+                self.assertFalse(self.page.locator('.lr-page-links').is_visible())
+                self.assertEqual(self.page.locator('.lr-page-links > a').count(),0)
                 self.assertEqual(self.page.evaluate("document.documentElement.scrollWidth-innerWidth"),0)
                 theme_button=self.page.locator('.lr-theme-control')
                 theme_button.click()
