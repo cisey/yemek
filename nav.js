@@ -21,6 +21,11 @@
     '#lrCek a{display:block;padding:9px 10px;border-radius:10px;text-decoration:none;color:inherit;font-size:14.5px;font-weight:600}',
     '#lrCek a:hover,#lrCek a.aktif{background:rgba(56,189,248,.14);color:#38bdf8}',
     'html[data-tema="light"] #lrCek a:hover,html[data-tema="light"] #lrCek a.aktif{background:rgba(3,105,161,.1);color:#0369a1}',
+    '#mcek .lr-other-atlases,#lrCek .lr-other-atlases{display:grid;gap:6px;margin:0 0 8px;padding:4px 0 12px;border-bottom:1px solid var(--atlas-line,#394557)}',
+    '#mcek .lr-other-atlases h4,#lrCek .lr-other-atlases h4{margin:0 0 2px;color:var(--atlas-muted,#a9b6c8);font-size:12px;font-weight:600;letter-spacing:0;text-transform:none}',
+    '#mcek .lr-other-atlases a,#lrCek .lr-other-atlases a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 10px;border:1px solid var(--atlas-line,#394557);border-inline-start:4px solid var(--atlas-color);border-radius:10px;background:var(--atlas-panel,#1b2331);color:var(--atlas-ink,#f1f5f9)}',
+    '#mcek .lr-other-atlases a:hover,#lrCek .lr-other-atlases a:hover{background:var(--atlas-accent-soft,rgba(56,189,248,.16));color:var(--atlas-accent,#38bdf8)}',
+    '.lr-other-atlases a span{color:var(--atlas-muted,#a9b6c8);pointer-events:none}',
     '#lrYukari{position:fixed;right:16px;bottom:20px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(56,189,248,.45);background:rgba(15,23,42,.92);color:#38bdf8;font-size:19px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4);opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .2s,transform .2s;z-index:900;display:grid;place-items:center}',
     'html[data-tema="light"] #lrYukari{background:rgba(255,255,255,.95);color:#0369a1;border-color:rgba(3,105,161,.35);box-shadow:0 6px 18px rgba(15,23,42,.16)}',
     '#lrYukari.goster{opacity:1;pointer-events:auto;transform:none}'
@@ -60,7 +65,7 @@
       ['🔒 Gizlilik', P + 'gizlilik.html', 'gizlilik.html']
     ];
 
-    var ic = '<h3>🧭 Local Radar<button type="button" id="lrKapat" aria-label="Menüyü kapat" style="background:none;border:0;color:inherit;font-size:26px;line-height:1;padding:2px 8px;cursor:pointer">×</button></h3>';
+    var ic = '<h3>🧭 Lezzet Atlası<button type="button" id="lrKapat" aria-label="Menüyü kapat" style="background:none;border:0;color:inherit;font-size:26px;line-height:1;padding:2px 8px;cursor:pointer">×</button></h3>';
     for (var i = 0; i < linkler.length; i++) {
       var r = linkler[i];
       if (r[0] === 'H') {
@@ -120,6 +125,36 @@
         }
       }
     }
+  }
+
+  // Other Atlases: add the same section to the home and shared drawers.
+  var atlasDrawer = document.getElementById('mcek') || document.getElementById('lrCek');
+  if (atlasDrawer && !atlasDrawer.querySelector('.lr-other-atlases')) {
+    var atlasSection = document.createElement('section');
+    atlasSection.className = 'lr-other-atlases';
+    atlasSection.setAttribute('aria-label', 'Diğer atlaslar');
+    var atlasTitle = document.createElement('h4');
+    atlasTitle.textContent = 'Diğer atlaslar';
+    atlasSection.appendChild(atlasTitle);
+    [
+      ['Türkiye Atlası', 'https://cisey.github.io/turkiye-atlasi/', '#0369a1'],
+      ['Gezi Atlası', 'https://cisey.github.io/gezi/', '#16a34a'],
+      ['Yakıt ve Şarj Atlası', 'https://cisey.github.io/akaryakit-sarj/', '#2563eb'],
+      ['Konaklama Atlası', 'https://cisey.github.io/konaklama/', '#b45309']
+    ].forEach(function (atlas) {
+      var link = document.createElement('a');
+      link.textContent = atlas[0];
+      link.href = atlas[1];
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.style.setProperty('--atlas-color', atlas[2]);
+      var arrow = document.createElement('span');
+      arrow.textContent = '↗';
+      arrow.setAttribute('aria-hidden', 'true');
+      link.appendChild(arrow);
+      atlasSection.appendChild(link);
+    });
+    atlasDrawer.querySelector('h3').insertAdjacentElement('afterend', atlasSection);
   }
 
   // --- 2) Yukarı Çık (↑) Düğmesi ---

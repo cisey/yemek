@@ -30,4 +30,23 @@ class AtlasFamilyTests(unittest.TestCase):
             self.assertIsNotNone(match,name)
             self.assertTrue((file.parent/match.group(1)).is_file(),name)
 
+    def test_favicon_source(self):
+        from xml.etree import ElementTree
+        svg = ElementTree.parse(ROOT/'favicon.svg').getroot()
+        self.assertEqual(svg.attrib['viewBox'], '0 0 64 64')
+        self.assertEqual(svg.find('{http://www.w3.org/2000/svg}rect').attrib['fill'], '#c2410c')
+        self.assertEqual((ROOT/'index.html').read_text(encoding='utf8').count('href="./favicon.svg"'), 1)
+
+    def test_favicon_paths_if_built(self):
+        site=ROOT/'_site'
+        if not site.is_dir():self.skipTest('Run site_derle.py --cikti _site for generated Pages package')
+        self.assertTrue((site/'favicon.svg').is_file())
+        pages=[*site.rglob('*.html'), *site.rglob('*.htm')]
+        self.assertGreater(len(pages), 900)
+        for page in pages:
+            match=re.findall(r'<link rel="icon" type="image/svg\+xml" href="([^"]+)">', page.read_text(encoding='utf8'))
+            self.assertEqual(len(match),1,str(page))
+            self.assertEqual((page.parent/match[0]).resolve(), (site/'favicon.svg').resolve(),str(page))
+
+
 if __name__=='__main__':unittest.main()

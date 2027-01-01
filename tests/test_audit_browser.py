@@ -65,6 +65,34 @@ class BrowserAudit(unittest.TestCase):
         self.ctx.close()
     def go(self, path):
         self.page.goto(self.base+path, wait_until="domcontentloaded")
+    def test_other_atlases_drawer(self):
+        expected = [
+            "https://cisey.github.io/turkiye-atlasi/",
+            "https://cisey.github.io/gezi/",
+            "https://cisey.github.io/akaryakit-sarj/",
+            "https://cisey.github.io/konaklama/",
+        ]
+        for width, theme, path, button, drawer in (
+            (390, "light", "index.html", "#menuBtn", "#mcek"),
+            (1366, "dark", "index.html", "#menuBtn", "#mcek"),
+            (390, "dark", "rehberler/Sapanca.html", "button.lr-nav-btn", "#lrCek"),
+            (1366, "light", "rehberler/Sapanca.html", "button.lr-nav-btn", "#lrCek"),
+        ):
+            with self.subTest(width=width, theme=theme, path=path):
+                self.page.set_viewport_size({"width": width, "height": 844})
+                self.go(path)
+                self.page.evaluate("(t)=>{localStorage.setItem('tema', t);document.documentElement.dataset.tema=t}", theme)
+                self.page.locator(button).first.click()
+                self.assertTrue(self.page.locator("body").evaluate("(e)=>e.classList.contains('macik')||e.classList.contains('lr-macik')"))
+                group = self.page.locator(drawer + " .lr-other-atlases")
+                self.assertTrue(group.is_visible())
+                self.assertEqual(group.locator("a").evaluate_all("(as)=>as.map(a=>a.href)"), expected)
+                self.assertEqual(self.page.locator(drawer + " h3 + section.lr-other-atlases").count(), 1)
+                colors = group.locator("a").evaluate_all("(as)=>as.map(a=>getComputedStyle(a).borderInlineStartColor)")
+                self.assertEqual(colors, ["rgb(3, 105, 161)", "rgb(22, 163, 74)", "rgb(37, 99, 235)", "rgb(180, 83, 9)"])
+                self.page.keyboard.press("Escape")
+                self.assertFalse(self.page.locator("body").evaluate("(e)=>e.classList.contains('macik')||e.classList.contains('lr-macik')"))
+
     def test_filter_gps_favorites_map_fallback(self):
         self.go("rehberler/Adana-Tum-Ilceler.html")
         p=self.page

@@ -85,6 +85,7 @@ YAYIN_KOK_DOSYALAR = [
     "manifest.json",
     "nav.js",
     "sw.js",
+    "favicon.svg",
     "ikon-192.png",
     "ikon-512.png",
 ]
@@ -266,6 +267,22 @@ def _proje_alt_bilgisi(hedef):
         yol.write_text(onceki[:nokta] + "\n" + satir + "\n" + onceki[nokta:], encoding="utf-8")
 
 
+def _favicon_ekle(hedef):
+    """Use the same favicon in root and generated guide pages."""
+    for yol in (*hedef.rglob("*.html"), *hedef.rglob("*.htm")):
+        onceki = yol.read_text(encoding="utf-8")
+        if 'rel="icon"' in onceki:
+            continue
+        nokta = onceki.lower().rfind("</head>")
+        if nokta < 0:
+            raise RuntimeError(f"HTML head is missing: {yol.name}")
+        goreli = os.path.relpath(hedef / "favicon.svg", yol.parent).replace(os.sep, "/")
+        if not goreli.startswith("."):
+            goreli = "./" + goreli
+        etiket = f'<link rel="icon" type="image/svg+xml" href="{goreli}">'
+        yol.write_text(onceki[:nokta] + etiket + "\n" + onceki[nokta:], encoding="utf-8")
+
+
 def _paketle(hedef):
     hedef.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".localradar-", dir=hedef.parent) as gecici:
@@ -287,6 +304,7 @@ def _paketle(hedef):
             else:
                 shutil.copytree(Path(REPO_KOK) / ad, paket / ad)
         _proje_alt_bilgisi(paket)
+        _favicon_ekle(paket)
         (paket / ".nojekyll").touch()
         (paket / PAKET_ISARETI).write_text(PAKET_KIMLIGI, encoding="utf-8")
         sayilar = site_dogrula(paket)
