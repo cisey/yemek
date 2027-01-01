@@ -393,6 +393,39 @@ class BrowserAudit(unittest.TestCase):
                 other='dark' if theme=='light' else 'light'
                 self.assertEqual(self.page.locator('html').get_attribute('data-tema'),other)
 
+    def test_separate_place_record_cards(self):
+        for width in (390,1366):
+            for theme in ("light","dark"):
+                self.page.set_viewport_size({"width":width,"height":844})
+                for path in ("rehberler/Sapanca.html","rehberler/Sakarya-Tum-Ilceler.html","yakinimda.html?mod=konum"):
+                    with self.subTest(width=width,theme=theme,path=path):
+                        self.go(path)
+                        self.page.evaluate("(t)=>{localStorage.setItem('tema',t);document.documentElement.dataset.tema=t}",theme)
+                        if path.startswith("yakinimda"):
+                            self.page.wait_for_function("gpsPending.length>0")
+                            self.page.evaluate("gpsPending[0][0]({coords:{latitude:37.0,longitude:35.32}})")
+                            self.page.wait_for_function("!yukleniyor&&document.querySelectorAll('.liste-kutu>.row').length>2",timeout=60000)
+                            selector=".liste-kutu>.row"
+                        else:
+                            self.page.wait_for_function("document.querySelectorAll('#list>div>.row').length>2")
+                            selector="#list>div>.row"
+                        rows=self.page.locator(selector)
+                        result=rows.first.evaluate("""e=>{const s=getComputedStyle(e),p=getComputedStyle(e.parentElement);return [s.borderRadius,s.padding,s.gap,s.borderTopWidth,s.borderRightWidth,s.borderBottomWidth,s.borderLeftWidth,p.borderTopWidth,p.gap,p.gridTemplateColumns]}""")
+                        self.assertEqual(result[:9],["12px","10px 12px","8px","1px","1px","1px","3px","0px","8px"])
+                        self.assertEqual(len(result[9].split()),1 if width==390 else 2)
+                        self.assertTrue(rows.first.locator(".pt").inner_text().strip())
+                        self.assertTrue(rows.first.locator(".nm").inner_text().strip())
+                        self.assertTrue(rows.first.locator(".map-btn").get_attribute("href").startswith("https://"))
+                        self.assertEqual(rows.first.locator(".fav").count(),0)
+                        self.assertEqual(self.page.evaluate("document.documentElement.scrollWidth-innerWidth"),0)
+                        # Adjacent records are physically separated, not only styled.
+                        geometry=rows.evaluate_all("""es=>{let a=es[0].getBoundingClientRect(),b=es[1].getBoundingClientRect();return [b.x-a.right,b.y-a.bottom]}""")
+                        self.assertAlmostEqual(geometry[1] if width==390 else geometry[0],8,delta=1)
+        for path,selector,radius in (("index.html","#rehberListesi .il-a","16px"),("mekanlar.html","#cards .card","16px"),("ulusal.html",".k","12px")):
+            self.go(path)
+            self.page.locator(selector).first.wait_for()
+            self.assertEqual(self.page.locator(selector).first.evaluate("(e)=>getComputedStyle(e).borderRadius"),radius)
+
     def test_filter_gps_favorites_map_fallback(self):
         self.go("rehberler/Adana-Tum-Ilceler.html")
         p=self.page
