@@ -136,7 +136,7 @@ html[data-lr-layout-choice="desktop"] .cards{grid-template-columns:repeat(3,minm
 html[data-lr-layout-choice="desktop"] #list>div{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 /* The existing Atlas title is the home link, with unchanged visual treatment. */
-.atlas-home-header .atlas-brand-home{display:inline-flex;align-items:center;min-height:44px;max-width:100%;font:inherit;color:inherit;text-decoration:none}
+.atlas-home-header .atlas-brand-home{box-sizing:border-box;display:inline-flex;align-items:center;min-height:44px;max-width:100%;padding:0;border:0;background:transparent;font:inherit;color:inherit;text-decoration:none}
 
 /* Neutral secondary drawer action, directly before install. */
 #mcek .lr-score-link,#lrCek .lr-score-link{display:flex;align-items:center;min-height:48px;padding:8px 10px;border:1px solid var(--atlas-line);border-radius:10px;background:var(--atlas-panel);color:var(--atlas-ink);font-family:var(--atlas-font);font-size:14.5px;font-weight:600;text-decoration:none}
