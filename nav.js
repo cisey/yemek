@@ -12,7 +12,7 @@
     '.lr-nav-btn:hover{border-color:var(--accent,#38bdf8)}',
     'html[data-tema="light"] .lr-nav-btn{background:rgba(15,23,42,.05);color:#111827;border-color:rgba(15,23,42,.14)}',
     '#lrPerde{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s;z-index:998}',
-    '#lrCek{position:fixed;top:0;bottom:0;left:0;width:82%;max-width:310px;background:#0f172a;color:#f8fafc;transform:translateX(-102%);transition:transform .22s;z-index:999;overflow-y:auto;padding:16px 14px 32px;box-shadow:4px 0 24px rgba(0,0,0,.5);font-family:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif}',
+    '#lrCek{position:fixed;top:0;bottom:0;left:0;width:82%;max-width:310px;background:#0f172a;color:#f8fafc;transform:translateX(-102%);transition:transform .22s;z-index:999;overflow-y:auto;padding:16px 14px 32px;box-shadow:4px 0 24px rgba(0,0,0,.5);font-family:var(--atlas-font)}',
     'html[data-tema="light"] #lrCek{background:#fff;color:#111827;box-shadow:4px 0 24px rgba(15,23,42,.18)}',
     'body.lr-macik #lrPerde{opacity:1;pointer-events:auto}',
     'body.lr-macik #lrCek{transform:none}',
@@ -58,41 +58,71 @@
     cek.addEventListener('touchmove', function (e) { if (sx === null) return; dx = Math.min(0, e.touches[0].clientX - sx); cek.style.transform = 'translateX(' + dx + 'px)'; }, { passive: true });
     cek.addEventListener('touchend', function () { if (sx === null) return; cek.style.transition = ''; cek.style.transform = ''; if (dx < -60) kapat(); sx = null; });
 
-    // Üst çubuğu bul ve ☰ + 🔎 düğmelerini yerleştir
+    // Same compact brand bar as the home page; existing page controls remain below it.
     var hedefBar = document.querySelector('.top, .ust-sol, .ust-bar');
+    var geri = document.querySelector('header a.geri, a.geri, a.back, a.back-btn');
+    var nativeTheme = document.querySelector('#temaBtn, .tema-btn');
+    var host = hedefBar || geri || document.body.firstElementChild;
+    var brandBar = document.createElement('div');
+    brandBar.className = 'atlas-home-header lr-brand-header';
+    brandBar.setAttribute('aria-label', 'Lezzet Atlası üst menüsü');
     var menuBtn = document.createElement('button');
     menuBtn.type = 'button';
-    menuBtn.className = 'lr-nav-btn';
-    menuBtn.textContent = '☰';
+    menuBtn.className = 'lr-nav-btn lr-menu-control';
+    menuBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
     menuBtn.setAttribute('aria-label', 'Menüyü aç');
     menuBtn.onclick = function () { document.body.classList.add('lr-macik'); };
-
-    var araBtn = null;
+    var brandTitle = document.createElement('strong');
+    brandTitle.className = 'lr-brand-title';
+    brandTitle.textContent = 'Lezzet Atlası';
+    var temaBtn = document.createElement('button');
+    temaBtn.type = 'button';
+    temaBtn.className = 'lr-theme-control';
+    temaBtn.innerHTML = '<svg class="home-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="home-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1a9 9 0 1 0 10.25 10.25Z"/></svg>';
+    var doc = document.documentElement;
+    function syncTheme() {
+      var label = doc.dataset.tema === 'light' ? 'Koyu temaya geç' : 'Açık temaya geç';
+      temaBtn.setAttribute('aria-label', label);
+      temaBtn.title = label;
+    }
+    if (nativeTheme) {
+      nativeTheme.hidden = true;
+      nativeTheme.style.setProperty('display', 'none', 'important');
+      temaBtn.onclick = function(){ nativeTheme.click(); syncTheme(); };
+    } else {
+      function readTheme(){try{doc.dataset.tema=localStorage.getItem('tema')==='light'?'light':'dark'}catch(e){doc.dataset.tema='dark'}syncTheme()}
+      readTheme();
+      temaBtn.onclick = function(){doc.dataset.tema=doc.dataset.tema==='light'?'dark':'light';try{localStorage.setItem('tema',doc.dataset.tema)}catch(e){}syncTheme()};
+      window.addEventListener('storage',function(e){if(e.key==='tema')readTheme()});
+      window.addEventListener('pageshow',function(e){if(e.persisted)readTheme()});
+    }
+    new MutationObserver(syncTheme).observe(doc,{attributes:true,attributeFilter:['data-tema']});
+    syncTheme();
+    brandBar.append(menuBtn,brandTitle,temaBtn);
+    if (hedefBar) {
+      hedefBar.classList.add('lr-page-links');
+      var oldBrand = hedefBar.querySelector('strong');
+      if (oldBrand && oldBrand.textContent.trim()==='Lezzet Atlası') oldBrand.remove();
+      hedefBar.before(brandBar);
+    } else if (geri) {
+      geri.before(brandBar);
+    } else if (host && host.tagName !== 'SCRIPT') {
+      host.prepend(brandBar);
+    } else {
+      document.body.prepend(brandBar);
+    }
     if (!isAra && !isHome) {
-      araBtn = document.createElement('a');
+      var araBtn = document.createElement('a');
       araBtn.className = 'lr-nav-btn';
       araBtn.href = P + 'ara.html';
       araBtn.textContent = '🔎';
       araBtn.setAttribute('aria-label', 'Türkiye geneli arama');
       araBtn.title = 'Türkiye geneli arama';
+      if (hedefBar) hedefBar.appendChild(araBtn);
+      else if (geri) geri.after(araBtn);
+      else brandBar.after(araBtn);
     }
 
-    if (hedefBar) {
-      hedefBar.insertBefore(menuBtn, hedefBar.firstChild);
-      if (araBtn) hedefBar.appendChild(araBtn);
-    } else {
-      var geri = document.querySelector('header a.geri, a.geri, a.back');
-      if (geri && geri.parentNode) {
-        geri.parentNode.insertBefore(menuBtn, geri);
-        menuBtn.style.marginRight = '6px';
-        if (araBtn) {
-          var tema = geri.parentNode.querySelector('.tema-btn, #temaBtn');
-          if (tema) tema.insertAdjacentElement('afterend', araBtn);
-          else geri.insertAdjacentElement('afterend', araBtn);
-          araBtn.style.marginLeft = '6px';
-        }
-      }
-    }
   }
 
   // Other Atlases: add the same section to the home and shared drawers.
@@ -123,6 +153,43 @@
       atlasSection.appendChild(link);
     });
     atlasDrawer.querySelector('h3').insertAdjacentElement('afterend', atlasSection);
+  }
+
+  // The manifest is shared by root and subpages; install is only in the drawer.
+  if (atlasDrawer && !atlasDrawer.querySelector('#ekleBtn')) {
+    var install=document.createElement('button');
+    install.type='button';install.id='ekleBtn';install.className='install-action';
+    install.textContent='Ana ekrana ekle';install.hidden=true;atlasDrawer.appendChild(install);
+    var installPrompt=null;
+    if (!((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone)) {
+      install.hidden=false;
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register(P+'sw.js').catch(function(){});
+      window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installPrompt=e});
+      window.addEventListener('appinstalled',function(){install.hidden=true});
+      install.onclick=function(){
+        document.body.classList.remove('macik','lr-macik');
+        if(installPrompt){installPrompt.prompt();installPrompt.userChoice.finally(function(){installPrompt=null});return;}
+        var message=/iphone|ipad|ipod/i.test(navigator.userAgent) ?
+          'Safari’de Paylaş simgesine dokun, sonra “Ana Ekrana Ekle”yi seç.' :
+          'Tarayıcı menüsünü (⋮) aç, “Ana ekrana ekle” ya da “Uygulamayı yükle”yi seç.';
+        if(window.toast){window.toast(message);return;}
+        var status=document.createElement('div');status.className='lr-install-status';status.setAttribute('role','status');status.textContent=message;
+        document.body.appendChild(status);setTimeout(function(){status.remove()},4500);
+      };
+    }
+  }
+
+  if (!isHome) {
+    var sourceFooter=document.querySelector('footer');
+    if(sourceFooter){
+      sourceFooter.classList.add('source-footer');
+      var wrapper=document.querySelector('body > .wrap, body > .kap, body > .w, body > .container, body > main');
+      if(sayfa==='404.html'){
+        document.body.classList.add('lr-error-page');
+        wrapper=document.body.firstElementChild;
+      }
+      if(wrapper && sourceFooter.parentElement===document.body && wrapper!==sourceFooter) wrapper.appendChild(sourceFooter);
+    }
   }
 
   // --- 2) Yukarı Çık (↑) Düğmesi ---

@@ -184,6 +184,43 @@ class BrowserAudit(unittest.TestCase):
             self.assertLess(r["ratio"],.025,r)
             self.assertLess(r["mean"],3,r)
 
+    def test_shared_subpage_brand_and_install(self):
+        self.go("index.html")
+        self.assertEqual(self.page.locator('a[href="ulusal.html"]').count(),0)
+        self.go("kesfet.html")
+        self.assertEqual(self.page.locator('a[href="ulusal.html"]').count(),1)
+        self.assertEqual(self.page.locator('a[href="mahalle.html"]').count(),1)
+        for path in ('kesfet.html','il.html?il=Sakarya','ulusal.html','populer/Sakarya.html','rehberler/Sapanca.html','ara.html','yakinimda.html','mahalle.html','harita.html','mekanlar.html','gizlilik.html','404.html','yol.html','kumeler.html','gizli.html','ustalar.html','imza.html','dna.html','enler.html','ilce.html','bolge.html','puanlama.html'):
+            for width,theme in ((w,t) for w in (320,390,768,1366) for t in ("light","dark")):
+                with self.subTest(path=path,width=width,theme=theme):
+                    self.page.set_viewport_size({"width":width,"height":844})
+                    self.go(path)
+                    self.page.evaluate("(t)=>{localStorage.setItem('tema',t);document.documentElement.dataset.tema=t}",theme)
+                    bar=self.page.locator(".lr-brand-header")
+                    self.assertEqual(bar.count(),1)
+                    self.assertEqual(bar.locator(":scope > *").count(),3)
+                    self.assertEqual(bar.locator("strong").inner_text(),"Lezzet Atlası")
+                    self.assertEqual(bar.locator("img").count(),0)
+                    style=bar.locator("strong").evaluate("(e)=>[getComputedStyle(e).fontFamily,getComputedStyle(e).fontSize,getComputedStyle(e).fontWeight]")
+                    self.assertEqual(style,['system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif','17px','700'])
+                    self.assertEqual(self.page.locator("#lrCek").evaluate("(e)=>getComputedStyle(e).fontFamily"),style[0])
+                    self.assertEqual(self.page.locator("body").evaluate("(e)=>getComputedStyle(e).fontFamily"),style[0])
+                    self.assertEqual(self.page.locator("head link[rel=manifest]").evaluate("(e)=>e.href"),self.base+"manifest.json")
+                    self.assertTrue(self.page.locator("h1").first.is_visible())
+                    self.assertEqual(self.page.evaluate("document.documentElement.scrollWidth-innerWidth"),0)
+                    bar.locator(".lr-theme-control").click()
+                    self.assertEqual(self.page.locator("html").get_attribute("data-tema"),"dark" if theme=="light" else "light")
+                    bar.locator(".lr-menu-control").click()
+                    self.assertEqual(self.page.locator("#lrCek .lr-other-atlases a").count(),4)
+                    self.assertTrue(self.page.locator("#lrCek #ekleBtn").is_visible())
+                    self.assertEqual(self.page.locator("footer #ekleBtn").count(),0)
+                    self.page.keyboard.press("Escape")
+        self.go("kesfet.html")
+        self.page.locator(".lr-menu-control").click()
+        self.page.evaluate("""()=>{window.installPromptCalls=0;let e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>window.installPromptCalls++;e.userChoice=Promise.resolve({outcome:'dismissed'});window.dispatchEvent(e)}""")
+        self.page.locator("#lrCek #ekleBtn").click()
+        self.assertEqual(self.page.evaluate("window.installPromptCalls"),1)
+
     def test_guide_header_compact(self):
         for width, theme in ((320,"light"),(390,"light"),(390,"dark"),(1366,"light"),(1366,"dark")):
             with self.subTest(width=width,theme=theme):
@@ -193,12 +230,13 @@ class BrowserAudit(unittest.TestCase):
                 self.assertIn("Lezzet Atlası",self.page.locator('h1').inner_text())
                 self.assertNotIn("Local Radar",self.page.locator('h1').inner_text())
                 self.assertEqual(self.page.locator('.guide-icon').evaluate("(e)=>e.src"),self.base+"favicon.svg")
-                controls=self.page.locator('.top > a,.top > button').evaluate_all("(es)=>es.map(e=>({y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight}))")
-                self.assertEqual(len(controls),5)
+                controls=self.page.locator('.lr-brand-header > button').evaluate_all("(es)=>es.map(e=>({w:e.offsetWidth,h:e.offsetHeight}))")
+                self.assertEqual(len(controls),2)
                 self.assertTrue(all(c["w"]>=44 and c["h"]>=44 for c in controls),controls)
-                if width>=390:self.assertEqual(len({c["y"] for c in controls}),1,controls)
+                self.assertEqual(self.page.locator('.lr-brand-header .lr-brand-title').inner_text(),'Lezzet Atlası')
+                self.assertEqual(self.page.locator('.lr-page-links > a').count(),3)
                 self.assertEqual(self.page.evaluate("document.documentElement.scrollWidth-innerWidth"),0)
-                theme_button=self.page.locator('.top button.tema-btn')
+                theme_button=self.page.locator('.lr-theme-control')
                 theme_button.click()
                 other='dark' if theme=='light' else 'light'
                 self.assertEqual(self.page.locator('html').get_attribute('data-tema'),other)

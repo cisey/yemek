@@ -295,6 +295,26 @@ def _favicon_ekle(hedef):
         yol.write_text(onceki[:nokta] + etiket + "\n" + onceki[nokta:], encoding="utf-8")
 
 
+def _ortak_gezinme(hedef):
+    """Every HTML page uses the same menu and root PWA manifest."""
+    for yol in hedef.rglob("*.html"):
+        html = yol.read_text(encoding="utf-8")
+        original = html
+        manifest = os.path.relpath(hedef / "manifest.json", yol.parent).replace(os.sep, "/")
+        nav = os.path.relpath(hedef / "nav.js", yol.parent).replace(os.sep, "/")
+        if not re.search(r"""<link\b[^>]*rel=["']manifest["']""",html,re.I):
+            head = re.search(r'</head\s*>',html,re.I)
+            if head:
+                html = html[:head.start()] + f'<link rel="manifest" href="{manifest}">\n' + html[head.start():]
+        if not re.search(r"""<script\b[^>]*src=["'][^"']*nav\.js["']""",html,re.I):
+            bodies = list(re.finditer(r'</body\s*>',html,re.I))
+            if bodies:
+                pos = bodies[-1].start()
+                html = html[:pos] + f'<script src="{nav}"></script>\n' + html[pos:]
+        if html != original:
+            yol.write_text(html,encoding="utf-8")
+
+
 def _paketle(hedef):
     hedef.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".localradar-", dir=hedef.parent) as gecici:
@@ -317,6 +337,7 @@ def _paketle(hedef):
                 shutil.copytree(Path(REPO_KOK) / ad, paket / ad)
         _proje_alt_bilgisi(paket)
         _favicon_ekle(paket)
+        _ortak_gezinme(paket)
         (paket / ".nojekyll").touch()
         (paket / PAKET_ISARETI).write_text(PAKET_KIMLIGI, encoding="utf-8")
         sayilar = site_dogrula(paket)

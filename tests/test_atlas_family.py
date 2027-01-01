@@ -30,6 +30,27 @@ class AtlasFamilyTests(unittest.TestCase):
             self.assertIsNotNone(match,name)
             self.assertTrue((file.parent/match.group(1)).is_file(),name)
 
+    def test_only_shared_font_on_atlas_sources(self):
+        paths=[ROOT/name for name in ('index.html','harita.html','mekanlar.html','puanlama.html','ulusal_sablon.html','yakinimda.html','nav.js','atlas-family.css')]
+        paths += list((ROOT/'templates').glob('*.html'))
+        for path in paths:
+            self.assertNotIn('plus jakarta sans', path.read_text(encoding='utf8').lower(),str(path))
+
+    def test_shared_navigation_paths_if_built(self):
+        site=ROOT/'_site'
+        if not site.is_dir():self.skipTest('Build package before validation')
+        for page in site.rglob('*.html'):
+            html=page.read_text(encoding='utf8')
+            head=re.search(r'<head\b.*?</head\s*>',html,re.I|re.S)
+            self.assertIsNotNone(head,str(page))
+            manifest=re.findall(r'<link\b[^>]*rel="manifest"[^>]*href="([^"]+)"',head.group())
+            self.assertEqual(len(manifest),1,str(page))
+            self.assertEqual((page.parent/manifest[0]).resolve(),(site/'manifest.json').resolve(),str(page))
+            nav=re.findall(r'<script\b[^>]*src="([^"]*nav\.js)"',html)
+            self.assertEqual(len(nav),1,str(page))
+            self.assertEqual((page.parent/nav[0]).resolve(),(site/'nav.js').resolve(),str(page))
+            self.assertNotIn('plus jakarta sans',html.lower(),str(page))
+
     def test_favicon_source(self):
         from xml.etree import ElementTree
         svg = ElementTree.parse(ROOT/'favicon.svg').getroot()
