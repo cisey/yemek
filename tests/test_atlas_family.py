@@ -50,6 +50,24 @@ class AtlasFamilyTests(unittest.TestCase):
             self.assertNotEqual(first,next)
             self.assertTrue(all(h.count("?v=")==1 for h in next))
 
+    def test_shared_navigation_version_changes_with_content(self):
+        from tempfile import TemporaryDirectory
+        from site_derle import _surumlu_nav
+        with TemporaryDirectory() as temp:
+            site=Path(temp); (site/"rehberler").mkdir()
+            root=site/"index.html"; nested=site/"rehberler"/"Nizip.html"
+            root.write_text('<body><script src="nav.js"></script></body>',encoding="utf8")
+            nested.write_text('<body><script src="../nav.js"></script></body>',encoding="utf8")
+            nav=site/"nav.js";nav.write_text("void 0",encoding="utf8")
+            _surumlu_nav(site)
+            first=[p.read_text(encoding="utf8") for p in (root,nested)]
+            self.assertTrue(all("?v=" in h for h in first))
+            _surumlu_nav(site);self.assertEqual(first,[p.read_text(encoding="utf8") for p in (root,nested)])
+            nav.write_text("void 1",encoding="utf8");_surumlu_nav(site)
+            updated=[p.read_text(encoding="utf8") for p in (root,nested)]
+            self.assertNotEqual(first,updated)
+            self.assertTrue(all(h.count("?v=")==1 for h in updated))
+
     def test_only_shared_font_on_atlas_sources(self):
         paths=[ROOT/name for name in ('index.html','harita.html','mekanlar.html','puanlama.html','ulusal_sablon.html','yakinimda.html','nav.js','atlas-family.css')]
         paths += list((ROOT/'templates').glob('*.html'))
@@ -66,9 +84,11 @@ class AtlasFamilyTests(unittest.TestCase):
             manifest=re.findall(r'<link\b[^>]*rel="manifest"[^>]*href="([^"]+)"',head.group())
             self.assertEqual(len(manifest),1,str(page))
             self.assertEqual((page.parent/manifest[0]).resolve(),(site/'manifest.json').resolve(),str(page))
-            nav=re.findall(r'<script\b[^>]*src="([^"]*nav\.js)"',html)
+            import hashlib
+            nav=re.findall(r'<script\b[^>]*src="([^"]*nav\.js)\?v=([0-9a-f]{12})"',html)
             self.assertEqual(len(nav),1,str(page))
-            self.assertEqual((page.parent/nav[0]).resolve(),(site/'nav.js').resolve(),str(page))
+            self.assertEqual((page.parent/nav[0][0]).resolve(),(site/'nav.js').resolve(),str(page))
+            self.assertEqual(nav[0][1],hashlib.sha256((site/'nav.js').read_bytes()).hexdigest()[:12],str(page))
             self.assertNotIn('plus jakarta sans',html.lower(),str(page))
 
     def test_favicon_source(self):
