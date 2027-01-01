@@ -13,6 +13,7 @@ import argparse
 from collections import defaultdict
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -273,9 +274,12 @@ def _favicon_ekle(hedef):
         onceki = yol.read_text(encoding="utf-8")
         if 'rel="icon"' in onceki:
             continue
-        nokta = onceki.lower().rfind("</head>")
-        if nokta < 0:
+        # Case conversion can expand Turkish capital I with dot (U+0130).
+        # Search the original string so the match index stays in the original.
+        kapanis = re.search(r"</head\s*>", onceki, re.IGNORECASE)
+        if kapanis is None:
             raise RuntimeError(f"HTML head is missing: {yol.name}")
+        nokta = kapanis.start()
         goreli = os.path.relpath(hedef / "favicon.svg", yol.parent).replace(os.sep, "/")
         if not goreli.startswith("."):
             goreli = "./" + goreli
