@@ -42,39 +42,7 @@
     cek.id = 'lrCek';
     cek.setAttribute('aria-label', 'Site menüsü');
 
-    var linkler = [
-      ['🏠 Ana Sayfa', P + 'index.html', 'index.html'],
-      ['✨ Keşfet · Tüm Sayfalar', P + 'kesfet.html', 'kesfet.html'],
-      ['H', 'Mekan Bul'],
-      ['📍 Yakınımdakiler', P + 'yakinimda.html?mod=konum', 'yakinimda.html'],
-      ['🛣️ Yol Üstü Lezzet Molası', P + 'yol.html', 'yol.html'],
-      ['🚶 Yürünebilir Kümeler', P + 'kumeler.html', 'kumeler.html'],
-      ['⭐ İlçesinin Yıldızları', P + 'ilce.html', 'ilce.html'],
-      ['🗺️ Harita', P + 'harita.html', 'harita.html'],
-      ['H', 'Listeler'],
-      ['🔎 Türkiye Geneli Arama', P + 'ara.html', 'ara.html'],
-      ['🏆 En Popülerler', P + 'ulusal.html', 'ulusal.html'],
-      ['💎 Gizli Cevherler', P + 'gizli.html', 'gizli.html'],
-      ['🍽️ Tek İşin Ustaları', P + 'ustalar.html', 'ustalar.html'],
-      ['🍢 İmza Lezzetler', P + 'imza.html', 'imza.html'],
-      ['H', 'Rakamlarla Türkiye'],
-      ['🧬 Lezzet DNA\'sı', P + 'dna.html', 'dna.html'],
-      ['🏅 Türkiye\'nin En\'leri', P + 'enler.html', 'enler.html'],
-      ['🏘️ Mahalleler', P + 'mahalle.html', 'mahalle.html'],
-      ['ℹ️ Puanlama', P + 'puanlama.html', 'puanlama.html'],
-      ['🔒 Gizlilik', P + 'gizlilik.html', 'gizlilik.html']
-    ];
-
-    var ic = '<h3>🧭 Lezzet Atlası<button type="button" id="lrKapat" aria-label="Menüyü kapat" style="background:none;border:0;color:inherit;font-size:26px;line-height:1;padding:2px 8px;cursor:pointer">×</button></h3>';
-    for (var i = 0; i < linkler.length; i++) {
-      var r = linkler[i];
-      if (r[0] === 'H') {
-        ic += '<h4>' + r[1] + '</h4>';
-      } else {
-        var cls = (!alt && r[2] === sayfa) ? ' class="aktif"' : '';
-        ic += '<a href="' + r[1] + '"' + cls + '>' + r[0] + '</a>';
-      }
-    }
+    var ic = '<h3>Lezzet Atlası<button type="button" id="lrKapat" aria-label="Menüyü kapat" style="background:none;border:0;color:inherit;font-size:26px;line-height:1;padding:2px 8px;cursor:pointer">×</button></h3>';
     cek.innerHTML = ic;
     document.body.appendChild(perde);
     document.body.appendChild(cek);

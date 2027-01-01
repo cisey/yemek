@@ -16,6 +16,7 @@ G=[('Mekan Bul',[
 ('Rakamlarla Türkiye',[
  ('🧬','İllerin Lezzet DNA\'sı','Bir ilin mutfak karakteri; iki ili yan yana karşılaştır.','dna.html'),
  ('🏅','Türkiye\'nin En\'leri','Rekorlar: en çok yorumlu yerler, il ve ilçe rekorları, yemek şampiyonları.','enler.html'),
+ ('🏘️','Mahalleler','İlleri mahalle mahalle, mekan sayısı ve puanlarına göre incele.','mahalle.html'),
  ('ℹ️','Puanlama Nasıl Çalışır?','Sıralamaların hesabı, her sayfa için açıklama.','puanlama.html')])]
 h=''
 for b,L in G:

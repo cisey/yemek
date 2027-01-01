@@ -89,12 +89,64 @@ class BrowserAudit(unittest.TestCase):
                 self.assertTrue(self.page.locator("body").evaluate("(e)=>e.classList.contains('macik')||e.classList.contains('lr-macik')"))
                 group = self.page.locator(drawer + " .lr-other-atlases")
                 self.assertTrue(group.is_visible())
+                self.assertEqual(self.page.locator(drawer + " a").count(), 4)
                 self.assertEqual(group.locator("a").evaluate_all("(as)=>as.map(a=>a.href)"), expected)
                 self.assertEqual(self.page.locator(drawer + " h3 + section.lr-other-atlases").count(), 1)
                 colors = group.locator("a").evaluate_all("(as)=>as.map(a=>getComputedStyle(a).borderInlineStartColor)")
                 self.assertEqual(colors, ["rgb(3, 105, 161)", "rgb(22, 163, 74)", "rgb(37, 99, 235)", "rgb(180, 83, 9)"])
                 self.page.keyboard.press("Escape")
                 self.assertFalse(self.page.locator("body").evaluate("(e)=>e.classList.contains('macik')||e.classList.contains('lr-macik')"))
+
+    def test_root_compact_header_footer_and_columns(self):
+        for width in (320, 390, 768, 1366):
+            for theme in ("light", "dark"):
+                with self.subTest(width=width, theme=theme):
+                    self.page.set_viewport_size({"width":width,"height":844})
+                    self.go("index.html")
+                    self.page.evaluate("(t)=>{localStorage.setItem('tema',t);localStorage.removeItem('lezzet-atlasi-layout-v1')}",theme)
+                    self.go("index.html")
+                    self.page.wait_for_function("document.querySelector('#rehberListesi').children.length>2")
+                    head=self.page.locator("header.atlas-home-header")
+                    self.assertEqual(head.count(),1)
+                    self.assertEqual(head.locator("h1").inner_text(),"Lezzet Atlası")
+                    self.assertEqual(head.locator("#temaBtn").inner_text().strip(),"")
+                    sizes=head.locator("button").evaluate_all("(es)=>es.map(e=>[e.offsetWidth,e.offsetHeight])")
+                    self.assertTrue(all(min(s)>=44 for s in sizes),sizes)
+                    self.assertEqual(self.page.evaluate("document.documentElement.scrollWidth-innerWidth"),0)
+                    layout=self.page.locator("#rehberListesi").evaluate("(e)=>[getComputedStyle(e).display,getComputedStyle(e).gridTemplateColumns]")
+                    self.assertEqual(layout[0], "grid" if width==1366 else "block")
+                    if width==1366:
+                        self.assertEqual(len(layout[1].split()),2)
+                    self.assertEqual(self.page.locator("footer.source-footer #ekleBtn").count(),1)
+                    for href in ("https://project-osrm.org/","https://www.openstreetmap.org/copyright","gizlilik.html","https://github.com/cisey/yemek","https://cisey.github.io/","puanlama.html"):
+                        self.assertEqual(self.page.locator(f'footer.source-footer a[href="{href}"]').count(),1,href)
+        self.go("kesfet.html")
+        self.assertEqual(self.page.locator('a[href="mahalle.html"]').count(),1)
+
+    def test_root_theme_install_and_search(self):
+        self.go("index.html")
+        self.page.evaluate("localStorage.setItem('tema','light')")
+        self.go("index.html")
+        self.assertTrue(self.page.locator(".home-theme-moon").is_visible())
+        self.page.locator("#temaBtn").click()
+        self.assertTrue(self.page.locator(".home-theme-sun").is_visible())
+        self.go("index.html")
+        self.assertEqual(self.page.locator("html").get_attribute("data-tema"),"dark")
+        self.page.locator("#ekleBtn").click()
+        self.assertTrue(self.page.locator("#toastKutu").is_visible())
+        self.page.evaluate("""()=>{window.installPromptCalls=0;let e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>window.installPromptCalls++;e.userChoice=Promise.resolve({outcome:'dismissed'});window.dispatchEvent(e)}""")
+        self.page.locator("#ekleBtn").click()
+        self.assertEqual(self.page.evaluate("window.installPromptCalls"),1)
+        self.page.evaluate("window.dispatchEvent(new Event('appinstalled'))")
+        self.assertFalse(self.page.locator("#ekleBtn").is_visible())
+        self.page.locator("#searchInput").fill("Sapanca")
+        guide=self.page.locator('#rehberListesi a[href*="Sapanca.html"]').first
+        self.assertTrue(guide.is_visible())
+        guide.click()
+        self.assertIn("Sapanca.html",self.page.url)
+        self.assertEqual(self.page.locator("html").get_attribute("data-tema"),"dark")
+        self.assertEqual(self.page.locator("footer.source-footer [data-atlas-footer-links]").count(),1)
+        self.assertFalse(self.errors,self.errors)
 
     def test_brand_png_icons_match_favicon(self):
         self.go("index.html")
