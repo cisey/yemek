@@ -123,8 +123,12 @@ class BrowserAudit(unittest.TestCase):
                     self.assertEqual(self.page.locator("#mcek #ekleBtn").count(),1)
                     result=self.page.locator("footer.source-footer").evaluate("""e=>{const f=getComputedStyle(e),p=getComputedStyle(e.querySelector('p')),a=getComputedStyle(e.querySelector('a'));return [f.fontFamily,f.fontSize,f.lineHeight,f.textAlign,f.padding,f.margin,p.textAlign,p.margin,p.fontSize,a.fontSize]}""")
                     self.assertEqual(result,['system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif','11.84px','18.944px','center','14px 0px 4px','22px 0px 4px','center','3px 0px','11.84px','11.84px'])
-                    for href in ("https://project-osrm.org/","https://www.openstreetmap.org/copyright","gizlilik.html","https://github.com/cisey/yemek","https://cisey.github.io/","puanlama.html"):
+                    for href in ("https://project-osrm.org/","https://www.openstreetmap.org/copyright","gizlilik.html","https://github.com/cisey/yemek","https://cisey.github.io/","https://github.com/cisey/local-radar"):
                         self.assertEqual(self.page.locator(f'footer.source-footer a[href="{href}"]').count(),1,href)
+                    self.assertNotIn("veriler değişebilir",self.page.locator("footer.source-footer").inner_text())
+                    self.assertEqual(self.page.locator('a[href="puanlama.html"]').count(),1)
+                    if width>=390:
+                        self.assertLessEqual(self.page.locator("footer.source-footer").evaluate("(e)=>e.offsetHeight"),185)
         self.go("kesfet.html")
         self.assertEqual(self.page.locator('a[href="mahalle.html"]').count(),1)
 

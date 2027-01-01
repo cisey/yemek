@@ -112,3 +112,6 @@ html[data-tema="light"] .lr-brand-header .home-theme-moon{display:block}
 
 body.lr-error-page{display:block;text-align:center;padding:16px}
 body.lr-error-page>div:first-child{max-width:680px;margin:0 auto}
+
+/* Compact source rows on narrow screens; no attribution is dropped. */
+@media(min-width:860px){.source-footer .footer-source-separator{display:none}.source-footer .footer-route-source{display:block;margin-top:3px}}
