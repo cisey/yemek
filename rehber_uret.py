@@ -189,7 +189,7 @@ def _seo_blok(url, baslik, aciklama, tur="website"):
     t = html.escape(baslik, quote=True)
     return (
         f'<!--seo--><meta name="description" content="{d}"><link rel="canonical" href="{url}">'
-        f'<meta property="og:type" content="{tur}"><meta property="og:site_name" content="Local Radar"><meta property="og:locale" content="tr_TR">'
+        f'<meta property="og:type" content="{tur}"><meta property="og:site_name" content="Lezzet Atlası"><meta property="og:locale" content="tr_TR">'
         f'<meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:url" content="{url}">'
         f'<meta name="twitter:card" content="summary"><meta name="twitter:title" content="{t}"><meta name="twitter:description" content="{d}"><!--/seo-->'
     )
@@ -210,7 +210,7 @@ def _rehber_seo_uret(dosya_adi, baslik, kisa_ad, temiz_veri):
     ld = {
         "@context": "https://schema.org",
         "@type": "ItemList",
-        "name": f"{kisa_ad} · Local Radar",
+        "name": f"{kisa_ad} · Lezzet Atlası",
         "url": url,
         "itemListElement": [
             {"@type": "ListItem", "position": i + 1, "name": x["n"]}
@@ -233,6 +233,10 @@ def rehber_html_uret(
     seo_dosya_adi=None, kisa_ad=None, il_adi=None, populer_dosya=None,
 ):
     """Veri sözlüğünden (`{"O": ..., "I": [...]}`) `templates/rehber.html` ile temiz HTML üretir."""
+    # Keep source identities untouched; the page title uses the product name.
+    baslik = str(baslik)
+    if baslik.endswith(" · Local Radar"):
+        baslik = baslik.removesuffix(" · Local Radar") + " · Lezzet Atlası"
     temiz = _veri_temizle(veri)
     tarih = tarih or time.strftime("%d.%m.%Y")
     if not seo and seo_dosya_adi:

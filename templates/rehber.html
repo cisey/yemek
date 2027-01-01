@@ -88,12 +88,25 @@ html[data-hv="6"] #map .leaflet-tile-pane{filter:saturate(.55) brightness(.92)}
 </style>
 <style>/*haritaNormal*/html[data-hv="0"] #map .leaflet-tile-pane{filter:none}</style>
 <style>/*butonStil*/.reset{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 13px;font-size:12.5px;color:var(--muted)}.reset:hover{border-color:var(--muted);color:var(--text)}</style><link rel="stylesheet" href="../atlas-family.css">
+<style>
+.guide-icon{display:inline-block;vertical-align:-3px;margin-right:3px}
+.top>.lr-nav-btn{min-width:44px;min-height:44px;justify-content:center;padding:6px 8px;border-radius:10px}
+@media(max-width:600px){
+  .top{gap:4px}
+  .top>a.back,.top>.tema-btn{font-size:12px;padding:6px 4px;min-width:44px;min-height:44px}
+}
+@media(min-width:360px) and (max-width:600px){
+  .top{flex-wrap:nowrap}
+  .top>.lr-nav-btn{flex:0 0 44px}
+  .top>a.back,.top>.tema-btn{flex:0 1 auto;white-space:normal;overflow-wrap:anywhere;text-align:center;justify-content:center;line-height:1.2}
+}
+</style>
 </head><body><div class="wrap">
 
 <div class="top"><a class="back" href="../index.html">← Ana sayfa</a>__IL_LINK__</div>
 
 <div class="head">
-  <h1>📡 __BASLIK__</h1>
+  <h1><img class="guide-icon" src="../favicon.svg" alt="" width="22" height="22"> __BASLIK__</h1>
   <div class="sub-meta">Veri tarihi: __TARIH__ · <span id="yerSayisi">0</span> mekan</div>__POPULER_BANNER__
 </div>
 

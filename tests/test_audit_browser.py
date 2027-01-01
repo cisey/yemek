@@ -96,6 +96,25 @@ class BrowserAudit(unittest.TestCase):
                 self.page.keyboard.press("Escape")
                 self.assertFalse(self.page.locator("body").evaluate("(e)=>e.classList.contains('macik')||e.classList.contains('lr-macik')"))
 
+    def test_guide_header_compact(self):
+        for width, theme in ((320,"light"),(390,"light"),(390,"dark"),(1366,"light"),(1366,"dark")):
+            with self.subTest(width=width,theme=theme):
+                self.page.set_viewport_size({"width":width,"height":844})
+                self.go("rehberler/Sapanca.html")
+                self.page.evaluate("(t)=>{localStorage.setItem('tema',t);document.documentElement.dataset.tema=t}",theme)
+                self.assertIn("Lezzet Atlası",self.page.locator('h1').inner_text())
+                self.assertNotIn("Local Radar",self.page.locator('h1').inner_text())
+                self.assertEqual(self.page.locator('.guide-icon').evaluate("(e)=>e.src"),self.base+"favicon.svg")
+                controls=self.page.locator('.top > a,.top > button').evaluate_all("(es)=>es.map(e=>({y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight}))")
+                self.assertEqual(len(controls),5)
+                self.assertTrue(all(c["w"]>=44 and c["h"]>=44 for c in controls),controls)
+                if width>=390:self.assertEqual(len({c["y"] for c in controls}),1,controls)
+                self.assertEqual(self.page.evaluate("document.documentElement.scrollWidth-innerWidth"),0)
+                theme_button=self.page.locator('.top button.tema-btn')
+                theme_button.click()
+                other='dark' if theme=='light' else 'light'
+                self.assertEqual(self.page.locator('html').get_attribute('data-tema'),other)
+
     def test_filter_gps_favorites_map_fallback(self):
         self.go("rehberler/Adana-Tum-Ilceler.html")
         p=self.page

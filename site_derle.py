@@ -242,11 +242,16 @@ def _proje_alt_bilgisi(hedef):
         if "data-atlas-footer-links" in onceki:
             continue
         # Varsa sayfanın kendi footer alanını koru ve eksik bağlantıları oraya ekle.
-        govde_sonu = onceki.lower().rfind("</body>")
-        if govde_sonu < 0:
+        govde_eslesmeleri = list(re.finditer(r"</body\s*>", onceki, re.IGNORECASE))
+        if not govde_eslesmeleri:
             continue
-        footer_sonu = onceki.lower().rfind("</footer>", 0, govde_sonu)
-        footer_basi = onceki.lower().rfind("<footer", 0, footer_sonu) if footer_sonu >= 0 else -1
+        govde_sonu = govde_eslesmeleri[-1].start()
+        footer_kapanislari = list(re.finditer(r"</footer\s*>", onceki[:govde_sonu], re.IGNORECASE))
+        footer_sonu = footer_kapanislari[-1].start() if footer_kapanislari else -1
+        footer_baslangiclari = list(re.finditer(r"<footer\b[^>]*>", onceki[:footer_sonu], re.IGNORECASE)) if footer_sonu >= 0 else []
+        footer_basi = footer_baslangiclari[-1].start() if footer_baslangiclari else -1
+        if footer_basi < 0:
+            footer_sonu = -1
         footer = onceki[footer_basi:footer_sonu] if footer_basi >= 0 else ""
         baglantilar = []
         for adres, etiket in ((projeler, "Tüm projeler"), (depo, "GitHub")):
