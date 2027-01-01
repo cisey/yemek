@@ -27,7 +27,7 @@ body {
     radial-gradient(at 100% 100%, rgba(99, 102, 241, 0.12) 0px, transparent 50%);
   background-attachment: fixed;
   color: var(--text-main);
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-family: var(--atlas-font,system-ui);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   padding-bottom: 48px;
@@ -184,7 +184,7 @@ mq.addEventListener('change',()=>{if(choice==='auto')apply()});apply();
 </script><link rel="stylesheet" href="./atlas-family.css">
 <style>
 .atlas-home-header{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;padding:4px;margin-bottom:8px;border:1px solid var(--card-border);border-radius:12px;background:var(--card-bg);min-height:48px}
-.atlas-home-header h1{flex:1;min-width:0;font-size:18px;font-weight:700;line-height:1.25;white-space:nowrap;margin:0}
+.atlas-home-header h1{flex:1;min-width:0;font-size:17px;font-weight:700;line-height:1.25;white-space:nowrap;margin:0}
 .atlas-home-header #menuBtn,.atlas-home-header #temaBtn{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--text-main)}
 .atlas-home-header svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .atlas-home-header .home-theme-moon{display:none}
@@ -208,7 +208,6 @@ html[data-tema="light"] .atlas-home-header .home-theme-moon{display:block}
     <div class="kbaslik">Tüm Türkiye</div>
     <div class="izgara g3">
       <a href="ara.html" class="mini"><i>🔎</i>Arama</a>
-      <a href="ulusal.html" class="mini"><i>🏆</i>En Popülerler</a>
       <a href="mekanlar.html" class="mini"><i>🍽️</i>Mekân Kartları</a>
       <a href="kesfet.html" class="mini"><i>🧭</i>Keşfet</a>
     </div>
@@ -225,11 +224,9 @@ html[data-tema="light"] .atlas-home-header .home-theme-moon{display:block}
     </div>
 
     <footer class="source-footer" aria-label="Kaynaklar ve bağlantılar">
-      <p>Puan ve yorum sayıları: Google Maps (veriler değişebilir).</p>
-      <p>Rota geometrileri: <a href="https://project-osrm.org/" target="_blank" rel="noopener">OSRM</a></p>
-      <p>Harita ve mahalle sınırları: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap katkıcıları</a> (ODbL) · İl ve ilçe sınırları: <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</p>
-      <p><a href="https://github.com/cisey/yemek/blob/main/README.md#tr">Kaynaklar ve lisanslar</a> · <a href="gizlilik.html">Gizlilik</a> · <a href="https://github.com/cisey/yemek">GitHub</a></p>
-      <p><a href="puanlama.html">Sıralamalar nasıl hesaplanıyor?</a> · Program kodu: <a href="https://github.com/cisey/local-radar">Local Radar</a></p>
+      <p>Puan ve yorum sayıları: Google Maps <span class="footer-source-separator" aria-hidden="true">·</span> <span class="footer-route-source">Rota: <a href="https://project-osrm.org/" target="_blank" rel="noopener">OSRM</a></span></p>
+      <p>Harita/mahalle sınırları: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap katkıcıları</a> (ODbL) · İl/ilçe sınırları: <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</p>
+      <p><a href="https://github.com/cisey/yemek/blob/main/README.md#tr">Kaynaklar ve lisanslar</a> · <a href="gizlilik.html">Gizlilik</a> · <a href="https://github.com/cisey/yemek">GitHub</a> · <a href="https://github.com/cisey/local-radar" aria-label="Local Radar program kodu">Local Radar</a></p>
       <p data-atlas-footer-links>Projeler: <a class="personal-site" href="https://cisey.github.io/">Cisey.github.io</a></p>
       <div class="layout-switch" role="group" aria-label="Görünüm"><button type="button" data-choice="mobile" aria-pressed="false">Mobil</button><span aria-hidden="true">·</span><button type="button" data-choice="desktop" aria-pressed="false">Masaüstü</button></div>
     </footer>
