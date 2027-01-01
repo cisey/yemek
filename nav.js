@@ -75,7 +75,11 @@
     menuBtn.onclick = function () { document.body.classList.add('lr-macik'); };
     var brandTitle = document.createElement('strong');
     brandTitle.className = 'lr-brand-title';
-    brandTitle.textContent = 'Lezzet Atlası';
+    var brandHome = document.createElement('a');
+    brandHome.className = 'atlas-brand-home';
+    brandHome.href = new URL('./', document.currentScript.src).href;
+    brandHome.textContent = 'Lezzet Atlası';
+    brandTitle.appendChild(brandHome);
     var temaBtn = document.createElement('button');
     temaBtn.type = 'button';
     temaBtn.className = 'lr-theme-control';
